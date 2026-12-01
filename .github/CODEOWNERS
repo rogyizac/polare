@@ -1,8 +1,8 @@
-# Replace @handles with your teammates' GitHub usernames
-/src/polare/contracts.py   @ROHAN_GH
-/src/polare/data/          @ROHAN_GH
-/src/polare/ledger/        @TEAMMATE2_GH
-/src/polare/agent/         @TEAMMATE3_GH
-/app/                           @TEAMMATE4_GH
-/AGENTS.md                      @ROHAN_GH
-/.agents/                       @ROHAN_GH
+# Module owners (GitHub usernames). Keep in sync with the ownership table in AGENTS.md.
+/src/polare/contracts.py   @rogyizac
+/src/polare/data/          @rogyizac
+/src/polare/ledger/        @aawez
+/src/polare/agent/         @theodapamede
+/app/                           @f10409
+/AGENTS.md                      @rogyizac
+/.agents/                       @rogyizac
