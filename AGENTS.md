@@ -9,6 +9,32 @@ to trust it, based on each vendor's historical performance against 12-month canc
 Goal: fewer low-value marks to think about (less alert fatigue), and warnings where an absent
 mark is not reassuring (blind spots).
 
+## First session on a fresh clone
+Do this before anything else, then read the `AGENTS.md` in the module you are about to touch.
+1. The Makefile calls `python` and `pip` directly, and the project needs Python 3.10+. macOS ships
+   only `python3` (3.9), so create and activate a virtualenv first:
+   `python3.12 -m venv .venv && source .venv/bin/activate` (any 3.10+ interpreter works; `.venv/` is gitignored).
+2. `make setup`, then `make demo-check`. Expect `13 passed` and `demo-check OK`. `data/` is generated
+   locally and gitignored, so a fresh clone has no data until this runs.
+3. No API key is needed. Without one the app runs in rules-only mode, which is the demo default.
+   Never read or print `.env`.
+4. Create your branch (see Git workflow) before the first edit.
+
+`README.md` has the product description and the 90-second demo path (seed 7, as-of 2026-06-01).
+Those exam IDs and numbers depend on the simulator seed and defaults: if you change the simulator,
+re-check the demo path and update the README in the same PR.
+
+## Current status and open work (update this section when it changes)
+Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe changes over new features.
+- Done: simulator, ledger, trust rules, agent with rules fallback, three-tab Streamlit app, 13 tests.
+- Not written yet: `docs/hackathon.md` (judging criteria and submission rules). The team does not
+  have the official text yet; do not invent it. Write the doc only from text a teammate pastes.
+- Optional idea, not started: show real screening mammograms from RSNA's public MIRA datasets in the
+  Reading room. This needs an explicit team exception to "Synthetic data only" below, the simulated
+  AI marks must stay inside breast tissue, and the UI must label them as simulated.
+- Optional idea, not started: SIIM DICOMweb integration. The keys expire December 2, 6 PM CT, so it
+  must sit behind a switch with a local fallback. The demo must never depend on it.
+
 ## Non-negotiables
 - **Synthetic data only.** No PHI, no real EMBED rows, no DICOMs, no real MRNs in this repo or in prompts.
 - **Anonymized vendors** (`vendor_a/b/c`). Never attach simulated performance to a real company name.
@@ -35,10 +61,10 @@ generated from it with `make schemas` — never edit them by hand.
 ## Module ownership (edit only your own folder unless asked)
 | Folder | Owner | Has its own AGENTS.md |
 |---|---|---|
-| `src/polare/data/` + `contracts.py` | Rohan | yes |
-| `src/polare/ledger/` | Teammate 2 | yes |
-| `src/polare/agent/` | Teammate 3 | yes |
-| `app/` | Teammate 4 | yes |
+| `src/polare/data/` + `contracts.py` | @rogyizac (Rohan) | yes |
+| `src/polare/ledger/` | @aawez | yes |
+| `src/polare/agent/` | @theodapamede | yes |
+| `app/` | @f10409 | yes |
 
 Need something from another module? Prefer adding a small function in *your* module that calls
 theirs. If you truly need to change theirs, keep it minimal and mention it in the PR.
