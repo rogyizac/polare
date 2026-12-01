@@ -5,10 +5,12 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+import cases
 import charts
 import state
 import theme
 from polare.agent.evaluation import TYPES
+from polare.agent.similar import kind_of
 from polare.data.models import get_model, label
 
 STATUS_CHIP = {"confirmed": ("Confirmed here", "good"), "contradicted": ("Contradicted here", "critical"),
@@ -16,9 +18,18 @@ STATUS_CHIP = {"confirmed": ("Confirmed here", "good"), "contradicted": ("Contra
 MARK_ONLY_LABEL = {"score_band": "Score", "agreement": "Other model", "finding_type": "Lesion type"}
 
 
-def _statement(s) -> str:
-    """One plain line; the counts behind it open under "Why"."""
-    return theme.card(theme.line(s.line or s.text) + theme.why(s.why), "note")
+def _statement(s, model_id: str, key: str) -> None:
+    """One plain line; the counts open under "Why", and the past cases behind them from the link."""
+    with st.container(gap=None):
+        st.html(theme.card(theme.line(s.line or s.text) + theme.why(s.why), "note"))
+        cases.button(model_id, kind_of(s.metric), s.group, s.line, key=f"{model_id}_{key}")
+
+
+def _statements(items, model_id: str, key: str) -> None:
+    if not items:
+        st.html(theme.card("None established from local data yet.", "note"))
+    for i, s in enumerate(items):
+        _statement(s, model_id, f"{key}{i}")
 
 
 def _by_type(prof, name: str) -> None:
@@ -29,7 +40,8 @@ def _by_type(prof, name: str) -> None:
             f'marks means.</div>')
     cols = st.columns(2)
     for i, s in enumerate(prof.found_by_type):
-        cols[i % 2].html(_statement(s))
+        with cols[i % 2]:
+            _statement(s, prof.model_id, f"type{i}")
 
 
 def _prior(s, kb_by_id: dict) -> str:
@@ -146,17 +158,15 @@ def render() -> None:
     left, right = st.columns(2)
     with left:
         theme.heading(f"Strengths ({len(prof.strengths)})")
-        st.html("".join(_statement(s) for s in prof.strengths)
-                or theme.card("None established from local data yet.", "note"))
+        _statements(prof.strengths, model_id, "strength")
     with right:
         theme.heading(f"Weaknesses ({len(prof.weaknesses)})")
-        st.html("".join(_statement(s) for s in prof.weaknesses)
-                or theme.card("None established from local data yet.", "note"))
+        _statements(prof.weaknesses, model_id, "weakness")
     if prof.found_by_type:
         _by_type(prof, spec.label)
     if prof.changes:
         theme.heading("Version changes")
-        st.html("".join(_statement(s) for s in prof.changes))
+        _statements(prof.changes, model_id, "change")
 
     theme.heading(f"Published evidence for this kind of model ({len(prof.priors)})")
     checked = [s for s in prof.priors if s.status in ("confirmed", "contradicted")]

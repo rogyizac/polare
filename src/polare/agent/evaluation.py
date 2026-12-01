@@ -115,8 +115,13 @@ class Evaluator:
         if version:
             df = df[df.model_version == version]
         for col, val in filters.items():
-            df = df[df[col] == val]
+            df = df[df[col].isin(val)] if isinstance(val, list) else df[df[col] == val]
         return df
+
+    def past(self, kind: str, model_id: str, **filters) -> pd.DataFrame:
+        """The matured rows behind a number: this model's marks ("marks") or the cancers on exams it
+        ran on ("cancers"). A filter value may be a list, meaning any of them."""
+        return self._select(self.marks if kind == "marks" else self.cancers, model_id, None, filters)
 
     def _context(self, model_id: str, version: Optional[str], filters: dict) -> str:
         scope = f"{label(model_id)} {version}" if version else label(model_id)

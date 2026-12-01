@@ -92,6 +92,17 @@ def site_depth(site: dict) -> str:
     return "posterior" if site["t"] < 0.33 else "middle" if site["t"] < 0.66 else "anterior"
 
 
+def reported_xy(view: str | View, quadrant: str, depth: float | None = None) -> tuple[float, float]:
+    """Where a pathology report places a lesion on one view: the middle of the half that view can show
+    (CC: outer or inner, MLO: upper or lower) at the reported depth. Approximate by design, because a
+    report gives a quadrant and a distance from the nipple, not a pixel."""
+    if View(view) == View.CC:
+        y = 0.30 if "outer" in quadrant else 0.70
+    else:
+        y = 0.43 if "upper" in quadrant else 0.78
+    return place(view, y, 0.5 if depth is None else depth), y
+
+
 def mark_half(view: str | View, y: float) -> str:
     """What a single view can say about location: CC gives outer/inner, MLO gives upper/lower."""
     if View(view) == View.CC:

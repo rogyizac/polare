@@ -215,6 +215,13 @@ def _prune(ev: Evaluator, found: list[SubgroupResult]) -> tuple[list[SubgroupRes
     return out, extras
 
 
+def result_group(r: SubgroupResult) -> dict:
+    """Ledger filters for the past cases behind a subgroup result (see agent/similar.py)."""
+    if r.parameter == "finding_type":
+        return {"finding_type": r.value}
+    return {r.parameter: r.value, **({"finding_type": r.finding_type} if r.finding_type else {})}
+
+
 def _typed_from_outcome(spec: ModelSpec, r: SubgroupResult) -> bool:
     """A finding-type result for a model that names no type: the type comes from the report and pathology."""
     return (not spec.reports_finding_type and r.metric == "sensitivity"
@@ -235,7 +242,7 @@ def local_statements(ev: Evaluator, model_id: str) -> dict[str, list[ProfileStat
                                   f"none, so this says what its silence is worth, not what a {marks_noun(spec)[:-1]} means."))
         out["by_type" if by_type else r.verdict].append(ProfileStatement(
             kind=r.verdict, metric=r.metric, finding_type=r.finding_type, parameter=r.parameter, value=r.value,
-            line=statement_line(spec, r, params, burden=extra is not None), why=why,
+            line=statement_line(spec, r, params, burden=extra is not None), why=why, group=result_group(r),
             text=describe(spec, r, params, extra), rate=r.rate, rest_rate=r.rest_rate, n=r.n,
             source=EvidenceSource.LOCAL, status="established", targets=[f"{r.parameter}={r.value}"]))
     return {"strength": out["strength"][:MAX_STRENGTHS], "weakness": out["weakness"][:MAX_WEAKNESSES],

@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import textwrap
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from PIL import Image, ImageDraw, ImageFont
 
 import theme
-from polare.contracts import TrustCard
+from polare.contracts import AIMark, TrustCard
 from polare.data import geometry as geo
 from polare.data.models import label
 
@@ -117,6 +119,46 @@ def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bo
             marker=dict(symbol="star-diamond-open" if level == "low" else "star-diamond", size=STAR_SIZE[level],
                         color=color, line=dict(color="#0b0e13" if level != "low" else color,
                                                width=1.5 if level != "low" else 2))))
+
+
+def _rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def thumbnail(arr: np.ndarray, laterality: str, view: str, marks: list[AIMark], model_id: str,
+              cancer_xy: tuple[float, float] | None = None) -> Image.Image:
+    """One view with one model's marks, for the past-case gallery. Same rules as the big viewer: a ring
+    for a marked region, a soft blob for a Grad-CAM hot spot, mirrored for the right breast, labeled
+    synthetic. `cancer_xy` draws the approximate area the pathology report gives for a cancer."""
+    img = Image.fromarray(arr[:, ::-1] if laterality == "R" else arr).convert("RGB")
+    w, h = img.size
+    draw = ImageDraw.Draw(img, "RGBA")
+    color = _rgb(theme.MODEL_COLORS.get(model_id, theme.TEXT_2))
+
+    def at(x: float, y: float) -> tuple[float, float]:
+        return ((1 - x) if laterality == "R" else x) * w, y * h
+
+    for m in marks:
+        cx, cy = at(m.x, m.y)
+        r = m.radius * w
+        if m.finding_type.value == "unknown":
+            for frac, alpha in ((1.0, 0.16), (0.68, 0.22), (0.38, 0.30)):
+                draw.ellipse([cx - r * frac, cy - r * frac, cx + r * frac, cy + r * frac],
+                             fill=(*color, int(255 * alpha)))
+        else:
+            draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(*color, 255), width=5)
+    if cancer_xy is not None:
+        cx, cy = at(*cancer_xy)
+        rx, ry = 0.11 * w, 0.13 * h
+        for start in range(0, 360, 24):   # dashed: the report gives an area, not a point
+            draw.arc([cx - rx, cy - ry, cx + rx, cy + ry], start, start + 13,
+                     fill=(*_rgb(theme.STATUS["critical"]), 255), width=4)
+    font = ImageFont.load_default(size=20)
+    draw.text((w / 2, h - 8), "SYNTHETIC IMAGE", fill=(*_rgb(theme.MUTED), 255), font=font, anchor="ms")
+    draw.text((0.04 * w if laterality == "R" else 0.96 * w, 10), f"{laterality} {view}",
+              fill=(*_rgb(theme.TEXT_2), 255), font=font, anchor="la" if laterality == "R" else "ra")
+    return img
 
 
 def legend_html(show_polare: bool) -> str:

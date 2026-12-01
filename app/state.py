@@ -11,9 +11,11 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
+import viewer
 from polare.agent import llm
 from polare.agent.agent import assist
-from polare.contracts import ExamBrief, Parameter, TrustLevel
+from polare.agent.similar import similar_cases
+from polare.contracts import AIMark, CaseExample, ExamBrief, Parameter, SimilarCases, TrustLevel
 from polare.data import parameters as P
 from polare.data.images import SyntheticImages
 from polare.data.loaders import DEFAULT_DIR, World, load_world
@@ -79,6 +81,29 @@ def view_uri(exam_id: str, laterality: str, view: str) -> str:
     buf = io.BytesIO()
     Image.fromarray(arr).save(buf, format="JPEG", quality=88)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+@st.cache_data(show_spinner=False, max_entries=600)
+def _thumb(exam_id: str, laterality: str, view: str, model_id: str, marks_json: str,
+           cancer_xy: tuple[float, float] | None) -> bytes:
+    marks = [AIMark.model_validate(m) for m in json.loads(marks_json)]
+    img = viewer.thumbnail(images().view(exam_id, laterality, view), laterality, view, marks, model_id, cancer_xy)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=86)
+    return buf.getvalue()
+
+
+def thumb(example: CaseExample, model_id: str) -> bytes:
+    """One past case as a JPEG: the view, the model's marks and, if there was a cancer, its reported area."""
+    marks = json.dumps([m.model_dump(mode="json") for m in example.marks])
+    spot = None if example.cancer_x is None else (example.cancer_x, example.cancer_y)
+    return _thumb(example.exam_id, example.laterality.value, example.view.value, model_id, marks, spot)
+
+
+# ---------------------------------------------------------------- past cases
+
+def similar(p: Pipeline, model_id: str, kind: str, group: dict, density: str | None = None) -> SimilarCases:
+    return similar_cases(p.evaluator, model_id, kind, group, density=density)
 
 
 # ---------------------------------------------------------------- worklist

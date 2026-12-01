@@ -143,6 +143,32 @@
       "title": "Why",
       "type": "array"
     },
+    "group": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Ledger filters for the past cases behind this line (agent/similar.py); None when there are none to show",
+      "title": "Group"
+    },
     "message": {
       "description": "The full sentence with its counts. The LLM may reword this, never the line",
       "title": "Message",
@@ -184,5 +210,5 @@
   ],
   "title": "TrustCard",
   "type": "object",
-  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
+  "$comment": "Generated from src/polare/contracts.py (v0.2.2). Do not edit by hand."
 }

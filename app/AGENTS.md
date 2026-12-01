@@ -7,6 +7,9 @@ The UI layer. Streamlit, `make app` → http://localhost:8501
 - `theme.py`: every color, the CSS, small HTML helpers (chips, cards, stat tiles), chart chrome.
 - `viewer.py`: the four-view display (R CC | L CC | R MLO | L MLO, back to back) with marks and Polare's stars.
 - `charts.py`: subgroup dot-and-interval chart, trends, model against model.
+- `cases.py`: the "See similar cases" link and its dialog: past exams behind a line in two piles (failed, held
+  up), a tile per breast density, and a density filter. `cases.button(...)` goes under any card whose object has
+  a `group`.
 - `views/`: `reading_room`, `model_profiles`, `data_curation`, `parameters`, `evidence`.
 
 Reading flow: the exam opens with no AI. "AI outputs" shows the marks. "Polare check" adds a star per mark
@@ -20,6 +23,8 @@ Rules
 - Lead with the `line` (`theme.line`, `theme.note`) and put the counts behind `theme.why(rows)`. Do not write
   message text in the UI and do not show a number next to a line: wording comes from the agent layer.
 - `st.html` keeps `<details>`, which is how "Why" opens without a rerun.
+- Past-case thumbnails come from `state.thumb()` (`viewer.thumbnail`). They carry the "SYNTHETIC IMAGE" label like
+  the big viewer. The counts, the piles and the captions come from `agent/similar.py`: do not rebuild them here.
 - Dark reading-room surface. Every color is a hardcoded hex value in `theme.py`; do not put a color anywhere else.
   Blue and orange identify the models (run the palette validator if you change them), gold is the star, status
   colors mark states. Text never wears a data color.

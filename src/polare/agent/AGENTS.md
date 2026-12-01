@@ -21,12 +21,18 @@ Assist — @theodapamede
   what the other model's silence is worth, and the nudge. The line gives one reason, most specific first:
   both models agree, then exam context, then the score. A mark with a finding type cites an exam-context reason
   only if the scan established it for that type.
+- `similar.py`: `similar_cases(ev, model_id, kind, group, density)` → `SimilarCases`. The past cases behind a
+  line, in two piles (failed, held up), with counts for each breast density. Every `TrustCard`, `BlindSpot` and
+  local `ProfileStatement` carries the `group` (ledger filters) to pass in, so the counts here always equal the
+  counts the line quotes. `kind` is `marks` or `cancers` (`kind_of(metric)`).
 - `agent.py` + `llm.py`: provider-neutral tool-use loop (Claude or OpenAI via LLM_PROVIDER). Input = rules brief;
   tools = evaluator queries and the model profile; output via `submit_brief`. Rewrites `summary` and card `message`
   (the sentence shown under "Why") only, never a `line` or a `why` row.
 
 Rules
 - No peeking: use `ledger.marks[matured]`, `model_exams`, `cancers`. Never touch raw files or `sim_truth.jsonl` here.
+  Past cases shown as examples follow the same rule, and a cancer's place on the image comes from the pathology
+  report (`geometry.reported_xy`), never from the answer key.
 - Every metric returns n and an interval. Never show a bare number, and never call a subgroup "no difference"
   when it was too small to test: that is `insufficient`.
 - Do not loosen `FDR`, `RATIO`, `GAP` or the minimum sizes to make a story appear. If a real effect is not

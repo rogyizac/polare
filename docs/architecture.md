@@ -80,6 +80,8 @@ The same step produces:
 - **What the AI may miss here**: one line for a context where a model that ran on this exam misses more. The finding types a silent model tends to miss are shown only when another model's mark makes them matter: that model named the type, or its mark carries no type.
 - **A nudge**, only when the AI overlay is off and a mark scores at least 0.85.
 
+**Similar cases** (`agent/similar.py`). Every line also carries a `group`: the ledger filters behind its counts. `similar_cases` returns the past exams in that group in two piles. For a line about marks ("Many false hot spots with implants."), a case failed when the mark was not on a cancer and held up when it was. For a line about misses ("Often misses calcifications."), a case failed when the cancer got no mark and held up when it was marked. The counts are also given for each breast density, and the view can be narrowed to one density. Examples are the most recent matured exams, and the cancer area drawn on a thumbnail comes from the pathology location, which is approximate by design. The "Why" rows of a mark also give the count at that exam's own density.
+
 The LLM (`agent/agent.py`) may reword the summary and write the sentence shown under "Why". It cannot change a trust level, a score, the evidence, a line or a why row, and with no API key the rules text is shown as is.
 
 ### Knowledge (`agent/knowledge.py`)

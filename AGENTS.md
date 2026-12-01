@@ -14,7 +14,7 @@ Do this before anything else, then read the `AGENTS.md` in the module you are ab
 1. The Makefile calls `python` and `pip` directly, and the project needs Python 3.10+. macOS ships
    only `python3` (3.9), so create and activate a virtualenv first:
    `python3.12 -m venv .venv && source .venv/bin/activate` (any 3.10+ interpreter works; `.venv/` is gitignored).
-2. `make setup`, then `make demo-check`. Expect `54 passed` and `demo-check OK`. `data/` is generated
+2. `make setup`, then `make demo-check`. Expect `62 passed` and `demo-check OK`. `data/` is generated
    locally and gitignored, so a fresh clone has no data until this runs.
 3. No API key is needed. Without one the app runs in rules-only mode, which is the demo default.
    Never read or print `.env`.
@@ -29,10 +29,12 @@ depend on the simulator seed and defaults: if you change the simulator or the th
 Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe changes over new features.
 - Done (December 1): three-layer redesign. Data layer with free-text reports, pathology and codes;
   agent layer that curates, analyzes and assists; five-page dark UI; knowledge base of 52 verified
-  publications; 54 tests.
+  publications; 62 tests.
 - Done (December 1): every message is one plain line with the counts behind "Why" (`agent/wording.py`).
   Model B names no finding type, so what it finds and misses by type is kept apart from its strengths
   and weaknesses (`ModelProfile.found_by_type`) and is used only to say what its silence is worth.
+- Done (December 1): "See similar cases" under every line opens the past exams behind it, where the
+  model failed and where it did not, with counts by breast density (`agent/similar.py`, `app/cases.py`).
 - Models are placeholders (`model_a` commercial detector, `model_b` open-source classifier with
   Grad-CAM). No real model output is connected.
 - Data is synthetic. EMBED is the planned source for images and outcomes; no adapter exists yet.
@@ -73,12 +75,13 @@ AGENT LAYER   src/polare/agent/
   evaluation.py  subgroup scan of each model against outcomes (FDR-controlled)          => SubgroupResult
   profile.py     strengths, weaknesses, version changes, published priors               => ModelProfile
   wording.py     one plain line + the counts behind it ("Why"), shared word scales
+  similar.py     the past cases behind a line: failed and held up, by breast density       => SimilarCases
   knowledge.py   knowledge/evidence.json (verified literature + priors), PubMed search
   assist.py      per mark: how reliable have similar marks been here                    => TrustCard, ExamBrief
   agent.py + llm.py   optional LLM rewording (Claude or OpenAI); falls back to rules
         |
 UI LAYER      app/
-  streamlit_app.py, state.py, theme.py, viewer.py, charts.py, views/*.py
+  streamlit_app.py, state.py, theme.py, viewer.py, charts.py, cases.py, views/*.py
 ```
 `src/polare/pipeline.py` wires the chain (`build()` -> `Pipeline`). JSON Schemas in `contracts/` are
 generated from `contracts.py` with `make schemas`; `docs/knowledge-base.md` is generated from

@@ -11,7 +11,8 @@ The data layer: what a site already has, and the data model. Also owns `../contr
 - `parameters.py`: core parameters, suggested parameters, custom parameters (`data/custom_parameters.json`),
   and the functions that fill them. A custom parameter may only use codes or reports dated on or before the exam.
 - `geometry.py`: the single definition of where breast tissue is (canonical frame). The simulator and the
-  image renderer both use it, which is why marks always land inside tissue.
+  image renderer both use it, which is why marks always land inside tissue. `reported_xy` turns a pathology
+  location (quadrant, distance from the nipple) into an approximate place on a view.
 - `images.py`: procedural mammogram drawings and the `ImageProvider` seam for real images.
 
 When editing

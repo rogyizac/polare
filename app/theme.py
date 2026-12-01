@@ -69,6 +69,12 @@ details.pl-why .pl-kv {{ grid-template-columns: minmax(120px, 30%) 1fr; gap: 5px
 .pl-stat .l {{ font-size: 12px; color: {MUTED}; }}
 .pl-stat .v {{ font-size: 26px; font-weight: 600; color: {TEXT}; line-height: 1.25; }}
 .pl-stat .s {{ font-size: 12px; color: {TEXT_2}; }}
+.pl-stat.on {{ border-color: {TEXT_2}; background: {RAISED}; }}
+.pl-cap {{ font-size: 12px; line-height: 1.45; color: {TEXT_2}; margin: 0 0 12px; }}
+.pl-cap b {{ color: {TEXT}; font-weight: 600; }}
+[data-testid="stBaseButton-tertiary"] {{ min-height: 0; padding: 0 2px; margin: -4px 0 8px; }}
+[data-testid="stBaseButton-tertiary"] p {{ font-size: 12.5px; color: {TEXT_2}; }}
+[data-testid="stBaseButton-tertiary"]:hover p {{ color: {TEXT}; }}
 .pl-mono {{ font-family: {MONO}; }}
 .pl-muted {{ color: {MUTED}; font-size: 12px; }}
 .pl-pre {{ white-space: pre-wrap; font-family: {MONO}; font-size: 12.5px; line-height: 1.55; color: {TEXT_2};
@@ -120,10 +126,11 @@ def heading(text: str) -> None:
     st.html(f'<div class="pl-h">{esc(text)}</div>')
 
 
-def stats(items: list[tuple[str, str, str]]) -> None:
-    """Row of stat tiles: (label, value, small print)."""
-    tiles = "".join(f'<div class="pl-stat"><div class="l">{esc(lab)}</div><div class="v">{esc(val)}</div>'
-                    f'<div class="s">{esc(sub)}</div></div>' for lab, val, sub in items)
+def stats(items: list[tuple[str, str, str]], on: int | None = None) -> None:
+    """Row of stat tiles: (label, value, small print). `on` outlines one tile as the current selection."""
+    tiles = "".join(f'<div class="pl-stat{" on" if i == on else ""}"><div class="l">{esc(lab)}</div>'
+                    f'<div class="v">{esc(val)}</div><div class="s">{esc(sub)}</div></div>'
+                    for i, (lab, val, sub) in enumerate(items))
     st.html(f'<div class="pl-grid">{tiles}</div>')
 
 

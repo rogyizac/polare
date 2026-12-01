@@ -16,11 +16,11 @@ from __future__ import annotations
 
 from datetime import date
 from enum import Enum
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import BaseModel, Field
 
-CONTRACT_VERSION = "0.2.1"
+CONTRACT_VERSION = "0.2.2"
 
 
 # ---------------------------------------------------------------- enums
@@ -278,6 +278,9 @@ class ProfileStatement(BaseModel):
     value: Optional[str] = None
     line: str = Field(default="", description="The one plain line shown first: under 10 words, no statistics")
     why: list[WhyRow] = Field(default_factory=list, description="The counts behind the line, shown on request")
+    group: Optional[dict[str, Union[str, list[str]]]] = Field(
+        default=None, description="Ledger filters for the past cases behind this line (agent/similar.py); "
+                                  "None when there are none to show")
     text: str = Field(description="The full sentence with its numbers (exports, LLM tools)")
     rate: Optional[float] = None
     rest_rate: Optional[float] = None
@@ -333,6 +336,9 @@ class TrustCard(BaseModel):
     headline: str
     line: str = Field(default="", description="The one plain line shown first: under 10 words, no statistics")
     why: list[WhyRow] = Field(default_factory=list, description="The counts behind the line, shown on request")
+    group: Optional[dict[str, Union[str, list[str]]]] = Field(
+        default=None, description="Ledger filters for the past cases behind this line (agent/similar.py); "
+                                  "None when there are none to show")
     message: str = Field(description="The full sentence with its counts. The LLM may reword this, never the line")
     cautions: list[str] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
@@ -349,6 +355,9 @@ class BlindSpot(BaseModel):
     n: int
     line: str = Field(default="", description="The one plain line shown first: under 10 words, no statistics")
     why: list[WhyRow] = Field(default_factory=list, description="The counts behind the line, shown on request")
+    group: Optional[dict[str, Union[str, list[str]]]] = Field(
+        default=None, description="Ledger filters for the past cases behind this line (agent/similar.py); "
+                                  "None when there are none to show")
     text: str = Field(description="The full sentence with its counts")
     source: EvidenceSource = EvidenceSource.LOCAL
 
@@ -364,6 +373,50 @@ class ExamBrief(BaseModel):
     nudge: Optional[str] = Field(default=None,
                                  description="One line, shown when AI is hidden but a mark is highly reliable")
     generated_by: str = "rules"
+
+
+class DensityCount(BaseModel):
+    """Past cases at one breast density: how many held up, out of how many."""
+    density: str
+    k: int = Field(description="Held up: marks on a cancer, or cancers the model marked")
+    n: int
+    plain: str = Field(default="", description="The same count as a natural frequency, e.g. 'about 1 in 160'")
+
+
+class CaseExample(BaseModel):
+    """One past exam shown as an example behind a line: one view, the model's marks on it, the outcome."""
+    exam_id: str
+    exam_date: date
+    age: int
+    density: str
+    laterality: Laterality
+    view: View
+    marks: list[AIMark] = Field(default_factory=list, description="This model's marks on that view")
+    hits: list[str] = Field(default_factory=list, description="mark_ids that were on the cancer")
+    cancer_x: Optional[float] = Field(default=None, description="Approximate cancer site on this view, from the "
+                                                                "pathology location; None when this breast had none")
+    cancer_y: Optional[float] = None
+    failed: bool = Field(description="True = the model failed here: a mark off a cancer, or a cancer with no mark")
+    caption: str
+    outcome: str = Field(description="What happened in the 12 months after this exam (recorded, never predicted)")
+
+
+class SimilarCases(BaseModel):
+    """The past cases behind a line, in two piles, with counts by breast density."""
+    model_id: str
+    kind: str = Field(description="marks (how often its marks are right) | cancers (how many cancers it marks)")
+    density: Optional[str] = Field(default=None, description="Density this view is narrowed to; None = all")
+    k: int
+    n: int
+    plain: str = ""
+    summary: str = Field(description="The count in words, e.g. '6 of 972 hot spots were on a cancer, about 1 in 160'")
+    by_density: list[DensityCount] = Field(default_factory=list, description="Always for every density")
+    failed_label: str
+    held_label: str
+    n_failed: int
+    n_held: int
+    failed: list[CaseExample] = Field(default_factory=list, description="Most recent examples where it failed")
+    held: list[CaseExample] = Field(default_factory=list, description="Most recent examples where it held up")
 
 
 # ---------------------------------------------------------------- knowledge base
@@ -411,5 +464,6 @@ ALL_MODELS = {
     "model_profile": ModelProfile,
     "trust_card": TrustCard,
     "exam_brief": ExamBrief,
+    "similar_cases": SimilarCases,
     "evidence_entry": EvidenceEntry,
 }

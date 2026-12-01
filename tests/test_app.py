@@ -50,6 +50,17 @@ def test_each_mark_shows_one_line_with_the_counts_behind_why():
     assert "similar Model" not in page          # the long sentence with its counts is no longer shown first
 
 
+def test_similar_cases_open_from_a_mark():
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    next(s for s in at.selectbox if s.label == "Guided cases").set_value("Implants and Grad-CAM hot spots").run()
+    next(t for t in at.toggle if t.label == "AI outputs").set_value(True).run()
+    next(t for t in at.toggle if t.label == "Polare check").set_value(True).run()
+    next(b for b in at.button if b.label == "See similar cases").click().run()
+    assert not at.exception, at.exception
+    page = "\n".join(h.proto.body for h in at.get("html"))
+    assert "All densities" in page and "Not on a cancer" in page and "(this exam)" in page
+
+
 @pytest.mark.parametrize("module", ["model_profiles", "data_curation", "parameters", "evidence"])
 def test_page_renders(module):
     at = AppTest.from_string(PAGE.format(root=str(DEFAULT_DIR.parent), module=module), default_timeout=180).run()

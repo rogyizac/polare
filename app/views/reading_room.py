@@ -3,9 +3,9 @@
 Flow: the exam opens with no AI. "AI outputs" shows what each model marked.
 "Polare check" adds a star to every mark: bright where that model's marks have held
 up in this context, dim where they have not. Each star carries one plain line (on hover
-and on the mark's card); the counts behind it open under "Why". If the AI is hidden
-but a mark is in a setting where the model has been highly reliable, a quiet nudge
-suggests opening it.
+and on the mark's card); the counts behind it open under "Why", and "See similar cases"
+opens the past exams those counts come from. If the AI is hidden but a mark is in a
+setting where the model has been highly reliable, a quiet nudge suggests opening it.
 """
 
 from __future__ import annotations
@@ -13,9 +13,11 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+import cases
 import state
 import theme
 import viewer
+from polare.agent.similar import CANCERS, MARKS
 from polare.data.models import get_model, label
 
 CONTEXT_CHIPS = [("density", "Density"), ("has_prior", "Prior"), ("implants", "Implants"),
@@ -88,7 +90,7 @@ def _nudge(brief) -> None:
     right.button("Show AI outputs", width="stretch", on_click=_open_ai)
 
 
-def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool) -> None:
+def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool, density: str) -> None:
     by_key = {(c.model_id, c.mark_id): c for c in brief.cards}
     order = [(c.model_id, c.mark_id) for c in brief.cards]
     rows = sorted(marks.itertuples(), key=lambda m: order.index((m.model_id, m.mark_id)))
@@ -106,10 +108,13 @@ def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool) -> None:
         said = card.message if card.generated_by != "rules" else ""   # the LLM's wording sits under "Why"
         body = (f'{head} &nbsp; {theme.star(level, 13)} <b>{theme.TRUST_LABEL[level]}</b>'
                 f'{theme.line(card.line or card.message)}{theme.why(card.why, said)}')
-        st.html(theme.card(body, level))
+        with st.container(gap=None):
+            st.html(theme.card(body, level))
+            cases.button(card.model_id, MARKS, card.group, card.line, exam_density=density,
+                         key=f"{brief.exam_id}_{card.model_id}_{card.mark_id}")
 
 
-def _exam_notes(brief, show_polare: bool) -> None:
+def _exam_notes(brief, show_polare: bool, density: str) -> None:
     if not show_polare:
         st.html(theme.card('Turn on <b>Polare check</b> to see how each model has performed on marks like these, '
                            'at this site, against 12-month outcomes.', "note"))
@@ -120,8 +125,11 @@ def _exam_notes(brief, show_polare: bool) -> None:
         st.html(theme.card(theme.line(text), "note"))
     if brief.blind_spots:
         theme.heading("What the AI may miss here")
-    for b in brief.blind_spots:
-        st.html(theme.card(theme.note(b.line or b.text) + theme.why(b.why), "moderate"))
+    for i, b in enumerate(brief.blind_spots):
+        with st.container(gap=None):
+            st.html(theme.card(theme.note(b.line or b.text) + theme.why(b.why), "moderate"))
+            cases.button(b.model_id, CANCERS, b.group, b.line, exam_density=density,
+                         key=f"{brief.exam_id}_{b.model_id}_miss{i}")
 
 
 def _reveal(p, exam_id: str) -> dict | None:
@@ -167,6 +175,7 @@ def render() -> None:
 
     if show_ai:
         ran = p.world.ai_exams[p.world.ai_exams.exam_id == exam_id]
+        density = p.ledger.context(exam_id).attributes.get("density", "unknown")
         left, right = st.columns([3, 2])
         with left:
             theme.heading(f"AI marks on this exam ({len(marks)})")
@@ -174,8 +183,8 @@ def render() -> None:
                 models = ", ".join(f"{get_model(m).label} {v}" for m, v in zip(ran.model_id, ran.model_version))
                 st.html(theme.card(f"No marks from {theme.esc(models)}.", "note"))
             else:
-                _mark_cards(p, brief, marks, show_polare)
+                _mark_cards(p, brief, marks, show_polare, density)
         with right:
             theme.heading("For this exam")
-            _exam_notes(brief, show_polare)
+            _exam_notes(brief, show_polare, density)
     theme.footer()

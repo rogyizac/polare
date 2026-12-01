@@ -14,6 +14,8 @@ What the radiologist reads (see wording.py): each mark and each exam note carrie
 one plain sentence with no statistics that gives the single fact behind the level, and `why`
 rows with the counts, opened on request. A hot spot from a model that names no finding type
 is reasoned about with score, agreement and exam context only, never with a finding type.
+Each also carries a `group`: the ledger filters behind its counts, so the past cases
+themselves can be opened (see similar.py).
 
 Versions are pooled unless the profile shows the current version changed behavior for that
 finding type. A model with no local history gets a neutral card and its published priors.
@@ -37,6 +39,7 @@ from polare.agent.profile import (
     found_words,
     marks_noun,
     pct,
+    result_group,
     statement_line,
     type_label,
     warns,
@@ -266,6 +269,19 @@ def _like_this(ev: Evaluator, mark: dict, used: dict) -> str:
     return W.sentence(", ".join(parts)) if parts else "Every past mark from this model."
 
 
+def _at_density(ev: Evaluator, mark: dict, used: dict, version: Optional[str], n: int) -> list[tuple[str, str]]:
+    """Why row: the same count narrowed to this exam's breast density, when density is not already part of
+    what "like this" means."""
+    density = str(mark.get("density"))
+    if density not in P.VALUE_ORDER["density"] or "density" in used:
+        return []
+    k_d, n_d = ev.mark_counts(mark["model_id"], version, **used, density=density)
+    if n_d == 0 or n_d == n:
+        return []
+    few = "" if n_d >= MIN_N else ". Too few to weigh on their own"
+    return [(f"At density {density}", W.tally(k_d, n_d, "were on a cancer") + few)]
+
+
 def _published(profile: Optional[ModelProfile], mark: dict) -> list[str]:
     """Published weaknesses that fit this exam and cannot be tested locally yet."""
     if profile is None:
@@ -317,6 +333,7 @@ def score_mark(ev: Evaluator, mark: dict, profile: Optional[ModelProfile] = None
         newer = [("Version", f"{current} is new. This record is from earlier versions.")]
     why = W.rows(
         (f"{noun.capitalize()} like this", W.tally(k, n, "were on a cancer")),
+        *_at_density(ev, mark, used, version, n),
         (f"All {spec.label} {version + ' ' if version else ''}{noun}", W.tally(*ev.mark_counts(model_id, version))),
         ("Like this means", _like_this(ev, mark, used)),
         *_other_model_rows(ev, mark), *newer, *published_rows,
@@ -327,6 +344,7 @@ def score_mark(ev: Evaluator, mark: dict, profile: Optional[ModelProfile] = None
                          value=round(g, 4), ci_low=round(g, 4), ci_high=round(g, 4), n=len(ev.marks))]
     return TrustCard(**base, trust_level=level, trust_score=score, historical_rate=round(min(p, 1.0), 4),
                      stratum=stratum, headline=HEADLINE[level], line=_line(ev, mark, used, level, k, n), why=why,
+                     group={**used, **({"model_version": version} if version else {})},
                      message=message, evidence=evidence)
 
 
@@ -343,6 +361,7 @@ def _context_spot(ev: Evaluator, name: str, r: SubgroupResult) -> BlindSpot:
         why=W.rows((phrase[0].upper() + phrase[1:], "Marked " + W.tally(k, r.n, what)),
                    ("Otherwise", "Marked " + W.tally(rest_k, r.rest_n, what)),
                    ("So on this exam", f"No mark from {name} is weaker reassurance than usual.")),
+        group=result_group(r),
         text=f"{name} finds {pct(r.rate)} of {what} {phrase} ({k} of {r.n}), "
              f"against {pct(r.rest_rate)} otherwise. No mark from it is not reassuring.")
 
@@ -372,6 +391,7 @@ def _type_spot(ev: Evaluator, spec: ModelSpec, types: list[SubgroupResult]) -> B
     return BlindSpot(model_id=spec.model_id, finding_type=", ".join(r.value for r in types), context="any breast",
                      sensitivity=types[0].rate, baseline=types[0].rest_rate, n=sum(r.n for r in types),
                      line=W.fit(line, f"{name} often misses some finding types."), why=W.rows(*pairs),
+                     group={"finding_type": [r.value for r in types]},
                      text=f"{name} made no mark, but it finds only {listed}. Its silence does not rule those out.")
 
 
