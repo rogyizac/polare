@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "AIMark": {
+      "properties": {
+        "mark_id": {
+          "title": "Mark Id",
+          "type": "string"
+        },
+        "laterality": {
+          "$ref": "#/$defs/Laterality"
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "x": {
+          "description": "Normalized horizontal position on the view",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "description": "Normalized vertical position on the view",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        },
+        "score": {
+          "description": "Vendor region score rescaled to 0-100",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "finding_type": {
+          "$ref": "#/$defs/FindingType",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "mark_id",
+        "laterality",
+        "view",
+        "x",
+        "y",
+        "score"
+      ],
+      "title": "AIMark",
+      "type": "object"
+    },
+    "FindingType": {
+      "description": "BI-RADS mammography finding categories. Many vendors do not label\nmarks by type, so AI marks may use UNKNOWN.",
+      "enum": [
+        "mass",
+        "calcification",
+        "asymmetry",
+        "architectural_distortion",
+        "unknown"
+      ],
+      "title": "FindingType",
+      "type": "string"
+    },
+    "Laterality": {
+      "enum": [
+        "L",
+        "R"
+      ],
+      "title": "Laterality",
+      "type": "string"
+    },
+    "View": {
+      "enum": [
+        "CC",
+        "MLO"
+      ],
+      "title": "View",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "exam_id": {
+      "title": "Exam Id",
+      "type": "string"
+    },
+    "vendor": {
+      "description": "Anonymized vendor id, e.g. vendor_a",
+      "title": "Vendor",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "exam_score": {
+      "description": "Exam-level suspicion rescaled to 0-100",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Exam Score",
+      "type": "number"
+    },
+    "exam_flag": {
+      "description": "Exam flagged at the vendor's operating point",
+      "title": "Exam Flag",
+      "type": "boolean"
+    },
+    "marks": {
+      "items": {
+        "$ref": "#/$defs/AIMark"
+      },
+      "title": "Marks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "exam_id",
+    "vendor",
+    "model_version",
+    "exam_score",
+    "exam_flag"
+  ],
+  "title": "AIOutput",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.1.0). Do not edit by hand."
+}

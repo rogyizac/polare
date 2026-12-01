@@ -1,0 +1,60 @@
+{
+  "$defs": {
+    "Density": {
+      "description": "BI-RADS breast density category.",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "Density",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "exam_id": {
+      "title": "Exam Id",
+      "type": "string"
+    },
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "exam_date": {
+      "format": "date",
+      "title": "Exam Date",
+      "type": "string"
+    },
+    "age": {
+      "maximum": 110,
+      "minimum": 18,
+      "title": "Age",
+      "type": "integer"
+    },
+    "density": {
+      "$ref": "#/$defs/Density"
+    },
+    "has_prior": {
+      "description": "Prior mammogram available for comparison",
+      "title": "Has Prior",
+      "type": "boolean"
+    },
+    "implants": {
+      "default": false,
+      "title": "Implants",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "exam_id",
+    "patient_id",
+    "exam_date",
+    "age",
+    "density",
+    "has_prior"
+  ],
+  "title": "Exam",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.1.0). Do not edit by hand."
+}

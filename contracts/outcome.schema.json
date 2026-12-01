@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "DetectionMode": {
+      "enum": [
+        "screen_detected",
+        "interval"
+      ],
+      "title": "DetectionMode",
+      "type": "string"
+    },
+    "FindingType": {
+      "description": "BI-RADS mammography finding categories. Many vendors do not label\nmarks by type, so AI marks may use UNKNOWN.",
+      "enum": [
+        "mass",
+        "calcification",
+        "asymmetry",
+        "architectural_distortion",
+        "unknown"
+      ],
+      "title": "FindingType",
+      "type": "string"
+    },
+    "Laterality": {
+      "enum": [
+        "L",
+        "R"
+      ],
+      "title": "Laterality",
+      "type": "string"
+    }
+  },
+  "description": "Truth = cancer status within 12 months of the screen (registry/pathology),\nNOT the radiologist's read.",
+  "properties": {
+    "exam_id": {
+      "title": "Exam Id",
+      "type": "string"
+    },
+    "cancer_within_12mo": {
+      "title": "Cancer Within 12Mo",
+      "type": "boolean"
+    },
+    "detection_mode": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DetectionMode"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "laterality": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Laterality"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "finding_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FindingType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "lesion_x": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lesion X"
+    },
+    "lesion_y": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lesion Y"
+    },
+    "days_to_diagnosis": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Days To Diagnosis"
+    }
+  },
+  "required": [
+    "exam_id",
+    "cancer_within_12mo"
+  ],
+  "title": "Outcome",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.1.0). Do not edit by hand."
+}

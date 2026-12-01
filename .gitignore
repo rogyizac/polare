@@ -1,0 +1,20 @@
+# secrets
+.env
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.override.md
+
+# generated
+data/*
+!data/.gitkeep
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.DS_Store
+
+# NEVER commit real patient data
+*.dcm
+*.parquet
+real_data/
