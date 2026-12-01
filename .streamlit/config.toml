@@ -1,0 +1,22 @@
+# Polare look: a dark reading-room surface. Colors used in code live in app/theme.py.
+[theme]
+base = "dark"
+primaryColor = "#8fb2d9"
+backgroundColor = "#0b0e13"
+secondaryBackgroundColor = "#121720"
+textColor = "#e8edf3"
+borderColor = "#252e3b"
+font = "system-ui, -apple-system, Segoe UI, sans-serif"
+codeFont = "ui-monospace, SFMono-Regular, Menlo, monospace"
+baseRadius = "6px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0e1219"
+secondaryBackgroundColor = "#161c26"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

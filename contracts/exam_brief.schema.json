@@ -1,14 +1,15 @@
 {
   "$defs": {
     "BlindSpot": {
-      "description": "A context where a vendor historically misses a lesion type: no mark is NOT reassuring.",
+      "description": "A context where a model misses a lesion type more often: no mark is NOT reassuring.",
       "properties": {
-        "vendor": {
-          "title": "Vendor",
+        "model_id": {
+          "title": "Model Id",
           "type": "string"
         },
         "finding_type": {
-          "$ref": "#/$defs/FindingType"
+          "title": "Finding Type",
+          "type": "string"
         },
         "context": {
           "title": "Context",
@@ -25,15 +26,39 @@
         "n": {
           "title": "N",
           "type": "integer"
+        },
+        "line": {
+          "default": "",
+          "description": "The one plain line shown first: under 10 words, no statistics",
+          "title": "Line",
+          "type": "string"
+        },
+        "why": {
+          "description": "The counts behind the line, shown on request",
+          "items": {
+            "$ref": "#/$defs/WhyRow"
+          },
+          "title": "Why",
+          "type": "array"
+        },
+        "text": {
+          "description": "The full sentence with its counts",
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/EvidenceSource",
+          "default": "local"
         }
       },
       "required": [
-        "vendor",
+        "model_id",
         "finding_type",
         "context",
         "sensitivity",
         "baseline",
-        "n"
+        "n",
+        "text"
       ],
       "title": "BlindSpot",
       "type": "object"
@@ -63,6 +88,10 @@
         "n": {
           "title": "N",
           "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/EvidenceSource",
+          "default": "local"
         }
       },
       "required": [
@@ -76,16 +105,14 @@
       "title": "Evidence",
       "type": "object"
     },
-    "FindingType": {
-      "description": "BI-RADS mammography finding categories. Many vendors do not label\nmarks by type, so AI marks may use UNKNOWN.",
+    "EvidenceSource": {
       "enum": [
-        "mass",
-        "calcification",
-        "asymmetry",
-        "architectural_distortion",
-        "unknown"
+        "local",
+        "earlier_version",
+        "literature",
+        "none"
       ],
-      "title": "FindingType",
+      "title": "EvidenceSource",
       "type": "string"
     },
     "TrustCard": {
@@ -94,8 +121,12 @@
           "title": "Exam Id",
           "type": "string"
         },
-        "vendor": {
-          "title": "Vendor",
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
           "type": "string"
         },
         "mark_id": {
@@ -106,28 +137,58 @@
           "$ref": "#/$defs/TrustLevel"
         },
         "trust_score": {
+          "description": "0.5 = as reliable as the average AI mark",
           "maximum": 1,
           "minimum": 0,
           "title": "Trust Score",
           "type": "number"
         },
-        "vendor_concordance": {
-          "description": "How many vendors marked the same region",
-          "minimum": 1,
-          "title": "Vendor Concordance",
-          "type": "integer"
+        "historical_rate": {
+          "description": "Share of similar past marks that were cancer",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Historical Rate",
+          "type": "number"
         },
-        "radiologist_concordance": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Radiologist Concordance"
+        "agreement": {
+          "description": "both | only | single: did the other model flag the same area",
+          "title": "Agreement",
+          "type": "string"
+        },
+        "stratum": {
+          "description": "What 'marks like this' means, e.g. 'calcification \u00b7 mid score \u00b7 dense'",
+          "title": "Stratum",
+          "type": "string"
+        },
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "line": {
+          "default": "",
+          "description": "The one plain line shown first: under 10 words, no statistics",
+          "title": "Line",
+          "type": "string"
+        },
+        "why": {
+          "description": "The counts behind the line, shown on request",
+          "items": {
+            "$ref": "#/$defs/WhyRow"
+          },
+          "title": "Why",
+          "type": "array"
+        },
+        "message": {
+          "description": "The full sentence with its counts. The LLM may reword this, never the line",
+          "title": "Message",
+          "type": "string"
+        },
+        "cautions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cautions",
+          "type": "array"
         },
         "evidence": {
           "items": {
@@ -136,11 +197,8 @@
           "title": "Evidence",
           "type": "array"
         },
-        "rationale": {
-          "title": "Rationale",
-          "type": "string"
-        },
         "generated_by": {
+          "default": "rules",
           "description": "'rules' or the LLM model id",
           "title": "Generated By",
           "type": "string"
@@ -148,13 +206,16 @@
       },
       "required": [
         "exam_id",
-        "vendor",
+        "model_id",
+        "model_version",
         "mark_id",
         "trust_level",
         "trust_score",
-        "vendor_concordance",
-        "rationale",
-        "generated_by"
+        "historical_rate",
+        "agreement",
+        "stratum",
+        "headline",
+        "message"
       ],
       "title": "TrustCard",
       "type": "object"
@@ -167,9 +228,28 @@
       ],
       "title": "TrustLevel",
       "type": "string"
+    },
+    "WhyRow": {
+      "description": "One row of the deeper view behind a short line: a label and the counts or detail.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "title": "WhyRow",
+      "type": "object"
     }
   },
-  "description": "What the radiologist sees for one exam.",
+  "description": "Everything the reading room shows for one exam.",
   "properties": {
     "exam_id": {
       "title": "Exam Id",
@@ -198,7 +278,29 @@
       "title": "Blind Spots",
       "type": "array"
     },
+    "adjudication": {
+      "description": "Short lines on how the models compare here",
+      "items": {
+        "type": "string"
+      },
+      "title": "Adjudication",
+      "type": "array"
+    },
+    "nudge": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "One line, shown when AI is hidden but a mark is highly reliable",
+      "title": "Nudge"
+    },
     "generated_by": {
+      "default": "rules",
       "title": "Generated By",
       "type": "string"
     }
@@ -206,10 +308,9 @@
   "required": [
     "exam_id",
     "as_of",
-    "summary",
-    "generated_by"
+    "summary"
   ],
   "title": "ExamBrief",
   "type": "object",
-  "$comment": "Generated from src/polare/contracts.py (v0.1.0). Do not edit by hand."
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
 }

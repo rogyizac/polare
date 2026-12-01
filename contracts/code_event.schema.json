@@ -1,0 +1,42 @@
+{
+  "$defs": {
+    "ParameterSource": {
+      "enum": [
+        "exam",
+        "report",
+        "icd10",
+        "cpt"
+      ],
+      "title": "ParameterSource",
+      "type": "string"
+    }
+  },
+  "description": "One diagnosis (ICD-10-CM) or procedure (CPT) code on a patient's record.",
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "system": {
+      "$ref": "#/$defs/ParameterSource"
+    },
+    "code": {
+      "title": "Code",
+      "type": "string"
+    },
+    "recorded": {
+      "format": "date",
+      "title": "Recorded",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "system",
+    "code",
+    "recorded"
+  ],
+  "title": "CodeEvent",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
+}

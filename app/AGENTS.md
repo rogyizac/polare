@@ -1,14 +1,36 @@
-# app/ — owner: Teammate 4
+# app/ — owner: @f10409
 
-Streamlit demo. `make app` → http://localhost:8501
+The UI layer. Streamlit, `make app` → http://localhost:8501
 
-Tabs: Reading room (worklist, mark map, trust cards, blind-spot warnings, reveal-outcome toggle),
-Vendor track record (scorecard, trends with model-version markers, sensitivity table), Simulated ground truth.
+- `streamlit_app.py`: entry point, top navigation, shared settings (today's date, LLM wording).
+- `state.py`: cached `Pipeline`, exam briefs, image data URIs, the worklist, guided cases.
+- `theme.py`: every color, the CSS, small HTML helpers (chips, cards, stat tiles), chart chrome.
+- `viewer.py`: the four-view display (R CC | L CC | R MLO | L MLO, back to back) with marks and Polare's stars.
+- `charts.py`: subgroup dot-and-interval chart, trends, model against model.
+- `views/`: `reading_room`, `model_profiles`, `data_curation`, `parameters`, `evidence`.
+
+Reading flow: the exam opens with no AI. "AI outputs" shows the marks. "Polare check" adds a star per mark
+(gold = worth a close look, pale = mixed record, gray outline = low yield). Hovering a star shows one plain line;
+the mark's card shows the same line with the counts behind "Why". With the AI hidden, a nudge appears only when a
+mark scores at least 0.85.
 
 Rules
-- Call `assist()` and `Ledger` — don't compute metrics in the UI.
-- White background, hardcoded hex colors only. Trust: high #1a7f37, moderate #9a6700, low #8c959f.
-- Keep "Synthetic data · anonymized vendors · decision support only" visible.
-- The demo must work offline (rules mode) — conference Wi-Fi is unreliable.
-- Ideas: a 90-second scripted demo path through 3 exams (one true cancer with concordant high-trust marks, one
-  noisy vendor_b exam where everything is low-trust, one dense-breast exam with a vendor_a calcification blind spot).
+- Read a `Pipeline` from `state.current()` and ask `state.brief()` for briefs. Never compute a metric in the UI and
+  never read raw files.
+- Lead with the `line` (`theme.line`, `theme.note`) and put the counts behind `theme.why(rows)`. Do not write
+  message text in the UI and do not show a number next to a line: wording comes from the agent layer.
+- `st.html` keeps `<details>`, which is how "Why" opens without a rerun.
+- Dark reading-room surface. Every color is a hardcoded hex value in `theme.py`; do not put a color anywhere else.
+  Blue and orange identify the models (run the palette validator if you change them), gold is the star, status
+  colors mark states. Text never wears a data color.
+- No taglines. Plain labels in sentence case. Keep the footer line (synthetic data, decision support only) on every page
+  and the "SYNTHETIC IMAGE" label in the viewer.
+- `st.html` strips inline SVG: use text glyphs or CSS for icons.
+- Change widget state from another widget only inside an `on_click` / `on_change` callback.
+- Charts: one axis per chart, thin marks, hairline solid grid, a legend for two or more series, values on hover and
+  in a table view.
+- The demo must work offline (rules mode): conference Wi-Fi is unreliable. The PubMed search is the only network call
+  and it fails quietly.
+- `guided_cases` peeks at the simulator's answer key to pick teaching cases. That is a demo helper: nothing else in
+  the app may do it, except the "Reveal 12-month outcome" toggle.
+- After a UI change: `make test` (tests/test_app.py renders every page) and look at the page in a browser.

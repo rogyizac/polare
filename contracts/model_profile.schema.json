@@ -1,0 +1,313 @@
+{
+  "$defs": {
+    "Evidence": {
+      "properties": {
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/EvidenceSource",
+          "default": "local"
+        }
+      },
+      "required": [
+        "metric",
+        "context",
+        "value",
+        "ci_low",
+        "ci_high",
+        "n"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "EvidenceSource": {
+      "enum": [
+        "local",
+        "earlier_version",
+        "literature",
+        "none"
+      ],
+      "title": "EvidenceSource",
+      "type": "string"
+    },
+    "ProfileStatement": {
+      "description": "One line of a model's reliability profile.",
+      "properties": {
+        "kind": {
+          "description": "strength | weakness | change | prior",
+          "title": "Kind",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "finding_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finding Type"
+        },
+        "parameter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "line": {
+          "default": "",
+          "description": "The one plain line shown first: under 10 words, no statistics",
+          "title": "Line",
+          "type": "string"
+        },
+        "why": {
+          "description": "The counts behind the line, shown on request",
+          "items": {
+            "$ref": "#/$defs/WhyRow"
+          },
+          "title": "Why",
+          "type": "array"
+        },
+        "text": {
+          "description": "The full sentence with its numbers (exports, LLM tools)",
+          "title": "Text",
+          "type": "string"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "rest_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rest Rate"
+        },
+        "n": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "N"
+        },
+        "source": {
+          "$ref": "#/$defs/EvidenceSource",
+          "default": "local"
+        },
+        "status": {
+          "default": "established",
+          "description": "established | confirmed | contradicted | not_observed | untested",
+          "title": "Status",
+          "type": "string"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Published priors only: lower | higher",
+          "title": "Direction"
+        },
+        "targets": {
+          "description": "Subgroups this applies to, as 'parameter=value'",
+          "items": {
+            "type": "string"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "references": {
+          "description": "Knowledge-base entry ids",
+          "items": {
+            "type": "string"
+          },
+          "title": "References",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "metric",
+        "text"
+      ],
+      "title": "ProfileStatement",
+      "type": "object"
+    },
+    "WhyRow": {
+      "description": "One row of the deeper view behind a short line: a label and the counts or detail.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "title": "WhyRow",
+      "type": "object"
+    }
+  },
+  "description": "The reliability template for one model: what to rely on, what to doubt, what is unknown.",
+  "properties": {
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "n_exams": {
+      "title": "N Exams",
+      "type": "integer"
+    },
+    "n_cancers": {
+      "title": "N Cancers",
+      "type": "integer"
+    },
+    "overall": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Overall",
+      "type": "array"
+    },
+    "strengths": {
+      "items": {
+        "$ref": "#/$defs/ProfileStatement"
+      },
+      "title": "Strengths",
+      "type": "array"
+    },
+    "weaknesses": {
+      "items": {
+        "$ref": "#/$defs/ProfileStatement"
+      },
+      "title": "Weaknesses",
+      "type": "array"
+    },
+    "found_by_type": {
+      "description": "Only for a model that names no finding type: what it finds and misses by the type recorded in the report and pathology. It says what the model's silence is worth, never what a mark means.",
+      "items": {
+        "$ref": "#/$defs/ProfileStatement"
+      },
+      "title": "Found By Type",
+      "type": "array"
+    },
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/ProfileStatement"
+      },
+      "title": "Changes",
+      "type": "array"
+    },
+    "priors": {
+      "items": {
+        "$ref": "#/$defs/ProfileStatement"
+      },
+      "title": "Priors",
+      "type": "array"
+    },
+    "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+    },
+    "generated_by": {
+      "default": "rules",
+      "title": "Generated By",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_id",
+    "version",
+    "as_of",
+    "n_exams",
+    "n_cancers"
+  ],
+  "title": "ModelProfile",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
+}

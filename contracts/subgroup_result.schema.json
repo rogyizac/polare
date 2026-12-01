@@ -1,0 +1,96 @@
+{
+  "description": "One row of the subgroup evaluation: a subgroup against everything else.",
+  "properties": {
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "metric": {
+      "title": "Metric",
+      "type": "string"
+    },
+    "finding_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finding Type"
+    },
+    "parameter": {
+      "title": "Parameter",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "string"
+    },
+    "k": {
+      "title": "K",
+      "type": "number"
+    },
+    "n": {
+      "title": "N",
+      "type": "integer"
+    },
+    "rate": {
+      "title": "Rate",
+      "type": "number"
+    },
+    "ci_low": {
+      "title": "Ci Low",
+      "type": "number"
+    },
+    "ci_high": {
+      "title": "Ci High",
+      "type": "number"
+    },
+    "rest_rate": {
+      "title": "Rest Rate",
+      "type": "number"
+    },
+    "rest_n": {
+      "title": "Rest N",
+      "type": "integer"
+    },
+    "q_value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Benjamini-Hochberg adjusted p-value",
+      "title": "Q Value"
+    },
+    "verdict": {
+      "description": "strength | weakness | neutral | insufficient",
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_id",
+    "metric",
+    "parameter",
+    "value",
+    "k",
+    "n",
+    "rate",
+    "ci_low",
+    "ci_high",
+    "rest_rate",
+    "rest_n",
+    "verdict"
+  ],
+  "title": "SubgroupResult",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
+}

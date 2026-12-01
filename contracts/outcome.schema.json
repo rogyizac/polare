@@ -9,7 +9,7 @@
       "type": "string"
     },
     "FindingType": {
-      "description": "BI-RADS mammography finding categories. Many vendors do not label\nmarks by type, so AI marks may use UNKNOWN.",
+      "description": "BI-RADS mammography finding categories. UNKNOWN = the model gives a region but no type\n(for example a Grad-CAM hot spot from an open-source classifier).",
       "enum": [
         "mass",
         "calcification",
@@ -27,9 +27,19 @@
       ],
       "title": "Laterality",
       "type": "string"
+    },
+    "Quadrant": {
+      "enum": [
+        "upper outer",
+        "upper inner",
+        "lower outer",
+        "lower inner"
+      ],
+      "title": "Quadrant",
+      "type": "string"
     }
   },
-  "description": "Truth = cancer status within 12 months of the screen (registry/pathology),\nNOT the radiologist's read.",
+  "description": "Truth = cancer status within 12 months of the screen (pathology), NOT the radiologist's read.",
   "properties": {
     "exam_id": {
       "title": "Exam Id",
@@ -61,6 +71,17 @@
       ],
       "default": null
     },
+    "quadrant": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Quadrant"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "finding_type": {
       "anyOf": [
         {
@@ -72,33 +93,17 @@
       ],
       "default": null
     },
-    "lesion_x": {
+    "histology": {
       "anyOf": [
         {
-          "maximum": 1,
-          "minimum": 0,
-          "type": "number"
+          "type": "string"
         },
         {
           "type": "null"
         }
       ],
       "default": null,
-      "title": "Lesion X"
-    },
-    "lesion_y": {
-      "anyOf": [
-        {
-          "maximum": 1,
-          "minimum": 0,
-          "type": "number"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "title": "Lesion Y"
+      "title": "Histology"
     },
     "days_to_diagnosis": {
       "anyOf": [
@@ -119,5 +124,5 @@
   ],
   "title": "Outcome",
   "type": "object",
-  "$comment": "Generated from src/polare/contracts.py (v0.1.0). Do not edit by hand."
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
 }

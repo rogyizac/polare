@@ -1,8 +1,15 @@
 # Module owners (GitHub usernames). Keep in sync with the ownership table in AGENTS.md.
-/src/polare/contracts.py   @rogyizac
-/src/polare/data/          @rogyizac
-/src/polare/ledger/        @aawez
-/src/polare/agent/         @theodapamede
-/app/                           @f10409
-/AGENTS.md                      @rogyizac
-/.agents/                       @rogyizac
+/src/polare/contracts.py            @rogyizac
+/src/polare/data/                   @rogyizac
+/src/polare/pipeline.py             @rogyizac
+/src/polare/agent/                  @theodapamede
+/src/polare/agent/curation.py       @aawez
+/src/polare/agent/evaluation.py     @aawez
+/src/polare/agent/profile.py        @aawez
+/src/polare/agent/knowledge.py      @aawez
+/knowledge/                         @aawez
+/app/                               @f10409
+/.streamlit/                        @f10409
+/AGENTS.md                          @rogyizac
+/.agents/                           @rogyizac
+/docs/                              @rogyizac

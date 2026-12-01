@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "ParameterSource": {
+      "enum": [
+        "exam",
+        "report",
+        "icd10",
+        "cpt"
+      ],
+      "title": "ParameterSource",
+      "type": "string"
+    }
+  },
+  "description": "One dimension of the data model that subgroup analysis can stratify on.\nBuilt-in parameters read a field; custom ones are defined by codes or report phrases.",
+  "properties": {
+    "key": {
+      "title": "Key",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ParameterSource"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "codes": {
+      "description": "Code prefixes (ICD-10 or CPT sources)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Codes",
+      "type": "array"
+    },
+    "phrases": {
+      "description": "Report phrases (report source)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Phrases",
+      "type": "array"
+    },
+    "builtin": {
+      "default": false,
+      "title": "Builtin",
+      "type": "boolean"
+    },
+    "rationale": {
+      "default": "",
+      "description": "Why this might change AI performance",
+      "title": "Rationale",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "label",
+    "source"
+  ],
+  "title": "Parameter",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
+}

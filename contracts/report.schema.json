@@ -1,0 +1,20 @@
+{
+  "description": "Free-text screening mammography report.",
+  "properties": {
+    "exam_id": {
+      "title": "Exam Id",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "exam_id",
+    "text"
+  ],
+  "title": "Report",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.1). Do not edit by hand."
+}

@@ -1,42 +1,105 @@
 # Polare
-*Your guiding star for breast imaging AI.*
 
-**RSNA 2026 Vibe Coding Hackathon.** Polare is an AI agent that helps breast radiologists get better assistance from the commercial AI tools they already use for screening mammography. For each AI mark, it tells the radiologist how far to trust the mark, based on that vendor's track record against 12-month cancer outcomes. It looks at the same score range, the same breast density, the same finding type, and how many other vendors agree. It also warns when the absence of a mark is not reassuring.
+**RSNA 2026 Vibe Coding Hackathon.** Polare tells a breast radiologist how far to rely on each AI mark on a screening mammogram. It keeps an outcome-linked record of what every AI model marked, checks it against what happened in the following 12 months, and learns in which contexts each model is reliable. At reading time it puts that history next to the mark: a bright star where marks like this have held up, a dim one where they have not. Each star carries one plain line; the counts behind it open under *Why*.
 
-> Synthetic data · anonymized vendors · decision support only
+It targets two problems: reading through many low-value AI marks (alert fatigue), and changing a correct read because the AI said otherwise (automation bias).
+
+> Synthetic data and placeholder models. Decision support only: Polare never states a diagnosis or a BI-RADS assessment.
 
 ## Quick start
+
+The Makefile calls `python` and `pip` directly and the project needs Python 3.10+, so create a virtual environment first.
+
 ```bash
+python3.12 -m venv .venv && source .venv/bin/activate
 make setup      # install dependencies and create .env
-make data       # generate the synthetic world (~26k exams, 3 vendors)
+make data       # generate the synthetic cohort (about 22,000 exams, 2 models)
 make test
 make app        # http://localhost:8501
 ```
-For LLM-written explanations, set `LLM_PROVIDER` (`anthropic` or `openai`) plus that provider's API key and model in `.env`. Without a key, the app runs in rules-only mode, which works offline.
+
+The app runs fully offline. For LLM-written wording, set `LLM_PROVIDER` (`anthropic` or `openai`) plus that provider's API key and model in `.env`. The LLM only rewords: trust levels always come from the rules.
+
+## Three layers
+
+```
+DATA LAYER    src/polare/data/
+  what a site already has       exams · AI inference log · free-text reports · pathology · ICD-10 / CPT codes
+  the data model                parameter registry (core fields + parameters you add from codes or report phrases)
+
+AGENT LAYER   src/polare/agent/
+  curate    curation.py         report text -> structured report · pathology -> 12-month outcome · marks labeled
+  analyze   evaluation.py       subgroup evaluation of every model against outcomes
+            profile.py          per-model reliability profile: strengths, weaknesses, version changes
+            knowledge.py        published evidence = starting profile for a model with little local data
+  assist    assist.py           per mark: how reliable have similar marks been here (rules decide)
+            agent.py + llm.py   optional LLM rewording (Claude or OpenAI)
+
+UI LAYER      app/
+  Reading room · Model profiles · Data curation · Parameters · Evidence
+```
+
+`src/polare/contracts.py` defines every object that crosses a layer boundary. `src/polare/pipeline.py` runs the whole chain; `make pipeline` prints the result.
 
 ## How it works
-- **Ledger** (`src/polare/ledger`) measures each vendor's mark precision and sensitivity, by context, with confidence intervals. It only uses exams whose 12-month follow-up has closed.
-- **Trust rules** (`src/polare/agent/trust.py`) assign each mark a high, moderate or low trust level. These rules are deterministic and auditable.
-- **LLM agent** (`src/polare/agent/agent.py`, Claude or OpenAI) uses tools to query the ledger and writes short explanations for the radiologist. It never changes a trust level.
-- **UI** (`app/`) has three tabs:
-  - **Reading room:** the worklist, a mark map, trust cards, and blind-spot warnings.
-  - **Vendor track record:** trends over time, with model-version markers.
-  - **Simulated ground truth:** the vendor behaviors the simulator built in.
 
-The simulated vendors have built-in behaviors that the system should rediscover from the data alone:
-- **vendor_a** misses calcifications in dense breasts.
-- **vendor_b** is noisy until its b-2.1 update.
-- **vendor_c** is weak when no prior is available or implants are present. Its c-3.1 update made mass detection worse.
+1. **Log.** When an exam is run, each model's output is stored: exam score, marked regions, and the finding type if the model names one. Nothing is judged yet.
+2. **Curate.** When the report is signed, the agent structures it: density, history, implants, post-surgical change, findings, BI-RADS as written. Pathology reports are linked to the screening exam they follow. After 12 months the exam has an outcome and every stored mark is labeled as on a cancer or not. Truth is pathology, not the read.
+3. **Analyze.** A script compares every subgroup with everything else for three measures: share of marks on a cancer, share of cancers marked, and false marks per exam. A difference is reported only if it survives false-discovery control at 1% and is large enough to matter. The result is a reliability profile per model.
+4. **Assist.** For a new exam, each mark is compared with past marks like it: same model, score band, finding type, whether the other model flagged the same area, and any exam context the analysis found to matter. Context for an unread exam (density, history) comes from the patient's previous report. The radiologist first sees one line of under 10 words with no statistics, for example "Many false hot spots with implants." The counts open under *Why*.
+5. **Start from the literature.** A model with little local history starts from published evidence. Each published finding is then labeled confirmed, contradicted, not seen, or not yet testable as local outcomes arrive.
 
-## 90-second demo path (seed 7, as-of 2026-06-01)
-1. **Headline numbers.** About 88% of this month's AI marks are low-trust. Turn on "Reveal outcome": only 2 of the 31 marks that landed on a cancer are low-trust.
-2. **E006727.** Six AI marks, all low-trust, and there is no cancer. These are marks the radiologist can glance past.
-3. **E008204.** A dense-breast cancer with high-trust marks from several vendors, plus a blind-spot warning about vendor_a and calcifications.
-4. **E020671.** The radiologist read this exam as BI-RADS 1, and it became an interval cancer. Four high-trust marks agree on the spot. The agent would have said "don't dismiss this."
-5. **Vendor track record tab.** False-positive marks per exam drop sharply at vendor_b's b-2.1 update. Vendor_c's sensitivity drops after c-3.1.
+Only exams whose 12-month follow-up has closed are ever used. More detail, including what can be used for a model that gives no finding type, is in [docs/architecture.md](docs/architecture.md).
 
-## Team setup (private repo)
-Works with **Claude Code** and **Codex** (and other agents that read AGENTS.md):
-- `AGENTS.md` (root and each module) holds the team rules and module ownership. `CLAUDE.md` imports it, so there's one source of truth.
-- Shared workflows are Agent Skills in `.agents/skills/` (`demo-check`, `sync`, `contract-change`, `add-vendor`). Codex reads them there; `.claude/skills` is a symlink to the same folder for Claude Code.
+## The two placeholder models
+
+No real product or published model is connected yet.
+
+| | Model A | Model B |
+|---|---|---|
+| Kind | commercial detection model (placeholder) | open-source exam classifier (placeholder) |
+| Localization | marked region | Grad-CAM saliency hot spot |
+| Names the finding type | yes: mass, calcification, asymmetry, architectural distortion | no |
+| History in the demo | since January 2023; version a-1.2 from June 2025 | since March 2025 |
+
+The simulator gives each model strengths and weaknesses (`BEHAVIORS` in `src/polare/data/simulator.py`). The pipeline never sees them: it has to rediscover them from the inference log, the report text and the pathology text. With the default seed it finds, among others:
+
+- Model A: calcification marks in dense breasts are mostly false alarms; architectural-distortion marks pile up on surgical scars; it misses about half of asymmetries and architectural distortions; version a-1.2 cut calcification marks per exam from 0.29 to 0.17.
+- Model B: misses most calcifications; places 2.7 times as many false hot spots with implants and 1.9 times as many on one scanner.
+- Either model alone is right 1% to 4% of the time when the other is silent, and about 25% of the time when both flag the same area.
+
+Model B names no finding type, so its hot spots are judged by score, agreement with Model A and exam context only. What it finds and misses by finding type is known afterwards from the report and pathology. That is shown apart from its strengths and weaknesses and is used for one thing: saying what its silence is worth when Model A marks that kind of finding.
+
+## Demo path (default seed, today = 2026-12-01)
+
+The worklist has 201 unread exams with 215 AI marks. Polare rates 171 of them low yield, 20 mixed and 24 worth a close look. Use **Guided cases** in the sidebar:
+
+1. **Both models agree on a finding.** The exam opens with no AI. Polare nudges: "Both models flag the same spot here." Click *Show AI outputs*, then hover a star: "Both models flag this spot, with a high score." Open *Why* on the card for the count: 23 of 27 marks like this were on a cancer.
+2. **Many marks, all low yield.** Turn on *AI outputs*: four marks. Turn on *Polare check*: all four step back, each with one line, for example "Many false hot spots on scanner 3." *Why* shows 2 of 363 hot spots like this were on a cancer.
+3. **A scar that draws marks.** An architectural-distortion mark on post-surgical change: "Many false architectural distortion marks after surgery." *Why*: 0 of 45.
+4. **One model marks, the other is silent.** A calcification mark from Model A with a mixed record: "Many false calcification marks in dense breasts." (4 of 113). Model B is silent, and the exam note says what that is worth: "Model B often misses calcifications." (it marked 14 of 34).
+5. **Implants and Grad-CAM hot spots.** Three hot spots from Model B on an exam with implants: "Many false hot spots with implants." *Why*: 0 of 71.
+6. **A cancer one model did not mark.** The honest limit: Model B's only hot spot is in a low-yield group: "Mid score, and Model A marked nothing here." (6 of 972). The exam note is the caution that matters: "Model A often misses architectural distortions and asymmetries." Polare narrows attention; it does not replace the read. With the answer key, 17 of the 24 "close look" marks on this worklist sit on a breast with cancer, against 3 of the 171 low-yield marks.
+7. **Model profiles.** Strengths and weaknesses as one line each with the counts under *Why*, the version change, published evidence with its local status, and model against model by lesion type.
+8. **Parameters.** Start from the suggestion *Hidradenitis suppurativa* (ICD-10 L73.2) and preview: five Model A weaknesses appear that were invisible before.
+9. **Data curation.** Follow one exam from report text to structured record to pathology to outcome.
+
+*Reveal 12-month outcome* in the sidebar shows the simulator's answer key for the open exam.
+
+## Data
+
+- Everything in this repo is synthetic. `make data` writes a small cohort to `data/` (gitignored): 6,000 patients, about 22,000 exams, free-text reports, pathology reports and code history. Cancer prevalence is enriched to about 2% so subgroups are usable.
+- Images are procedural drawings, labeled as synthetic in the viewer. Simulated marks always fall inside breast tissue.
+- Planned image and outcome source: the [EMBED dataset](https://pubmed.ncbi.nlm.nih.gov/36721407/). Real data stays under `real_data/` (gitignored) and never enters git. See [docs/architecture.md](docs/architecture.md#connecting-real-data-and-real-models).
+
+## Supporting literature
+
+[docs/knowledge-base.md](docs/knowledge-base.md) lists 52 publications retrieved from PubMed or the publisher, with what each one found and why it matters here, plus the questions the literature does not settle. It is generated from `knowledge/evidence.json` (`make kb`), which also supplies the published starting profiles.
+
+## Team setup
+
+Works with Claude Code and Codex (and other agents that read AGENTS.md):
+
+- `AGENTS.md` (root and each module) holds the team rules and module ownership. `CLAUDE.md` imports it.
+- Shared workflows are Agent Skills in `.agents/skills/` (`demo-check`, `sync`, `contract-change`, `add-model`). `.claude/skills` is a symlink to the same folder.
 - On Windows, if the symlink doesn't survive checkout, run `make skills` to copy them instead.

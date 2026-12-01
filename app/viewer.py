@@ -1,0 +1,128 @@
+"""The four-view mammogram display with AI marks and Polare's stars drawn on top.
+
+Hanging: R CC | L CC | R MLO | L MLO, each pair back to back (chest walls touching).
+Marks arrive in the canonical frame (x from the chest wall) and are mirrored here for
+the right breast, exactly like the image.
+"""
+
+from __future__ import annotations
+
+import textwrap
+
+import pandas as pd
+import plotly.graph_objects as go
+
+import theme
+from polare.contracts import TrustCard
+from polare.data import geometry as geo
+from polare.data.models import label
+
+ASPECT = 1.25                                   # panel height / width
+OFFSETS = {("R", "CC"): 0.0, ("L", "CC"): 1.0, ("R", "MLO"): 2.08, ("L", "MLO"): 3.08}
+TOTAL_WIDTH = 4.08
+SHORT = {"mass": "Mass", "calcification": "Calc", "asymmetry": "Asym", "architectural_distortion": "Dist",
+         "unknown": "Hot spot"}
+STAR_SIZE = {"high": 19, "moderate": 16, "low": 14}
+
+
+def _xy(laterality: str, view: str, x: float, y: float) -> tuple[float, float]:
+    x0 = OFFSETS[(laterality, view)]
+    return (x0 + (1 - x if laterality == "R" else x)), ASPECT * (1 - y)
+
+
+def _wrap(text: str, width: int = 54) -> str:
+    return "<br>".join(textwrap.wrap(text, width))
+
+
+def _rgba(hex_color: str, alpha: float) -> str:
+    h = hex_color.lstrip("#")
+    return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
+
+
+def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: dict[tuple[str, str], TrustCard],
+                show_ai: bool, show_polare: bool, truth: dict | None = None, height: int = 440) -> go.Figure:
+    fig = go.Figure()
+    for (lat, view), x0 in OFFSETS.items():
+        fig.add_layout_image(dict(source=uris[(lat, view)], xref="x", yref="y", x=x0, y=ASPECT, sizex=1,
+                                  sizey=ASPECT, sizing="stretch", layer="below", xanchor="left", yanchor="top"))
+        outer = x0 + (0.03 if lat == "R" else 0.97)
+        fig.add_annotation(x=outer, y=ASPECT - 0.04, text=f"{lat} {view}", showarrow=False,
+                           xanchor="left" if lat == "R" else "right", yanchor="top",
+                           font=dict(size=12, color=theme.TEXT_2, family=theme.MONO))
+    for x_mid in (1.0, 3.08):
+        fig.add_annotation(x=x_mid, y=0.03, text="SYNTHETIC IMAGE", showarrow=False, yanchor="bottom",
+                           font=dict(size=10, color=theme.MUTED, family=theme.MONO))
+
+    if show_ai:
+        for level in ("low", "moderate", "high"):   # brightest stars drawn last, on top
+            _add_marks(fig, marks, cards, show_polare, level)
+    if truth and truth.get("cancer"):
+        for view in ("CC", "MLO"):
+            x, y = geo.site_xy(truth["site"], view)
+            X, Y = _xy(truth["laterality"], view, x, y)
+            fig.add_trace(go.Scatter(x=[X], y=[Y], mode="markers", hoverinfo="text",
+                                     hovertext="Cancer within 12 months (simulated answer key)",
+                                     marker=dict(symbol="x-thin", size=16,
+                                                 line=dict(color=theme.STATUS["critical"], width=3))))
+
+    fig.update_xaxes(range=[0, TOTAL_WIDTH], visible=False, fixedrange=True)
+    fig.update_yaxes(range=[0, ASPECT], visible=False, fixedrange=True, scaleanchor="x", scaleratio=1)
+    fig.update_layout(height=height, margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="#000000",
+                      plot_bgcolor="#000000", showlegend=False, dragmode=False, hoverdistance=28,
+                      hoverlabel=dict(bgcolor=theme.RAISED, bordercolor=theme.AXIS, align="left",
+                                      font=dict(family=theme.FONT, color=theme.TEXT, size=13)))
+    return fig
+
+
+def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bool, level: str) -> None:
+    xs, ys, hover, sx, sy, shover = [], [], [], [], [], []
+    for m in marks.itertuples():
+        card = cards.get((m.model_id, m.mark_id))
+        mark_level = card.trust_level.value if card else "moderate"
+        if mark_level != level:
+            continue
+        color = theme.MODEL_COLORS.get(m.model_id, theme.TEXT_2)
+        dim = 0.5 if (show_polare and level == "low") else 1.0   # low-yield marks step back
+        X, Y = _xy(m.laterality, m.view, m.x, m.y)
+        r = m.radius
+        if m.finding_type == "unknown":   # Grad-CAM hot spot: a soft warm blob, no outline
+            for frac, alpha in ((1.0, 0.13), (0.68, 0.17), (0.38, 0.24)):
+                fig.add_shape(type="circle", x0=X - r * frac, x1=X + r * frac, y0=Y - r * frac, y1=Y + r * frac,
+                              line=dict(width=0), fillcolor=_rgba(color, alpha * dim), layer="above")
+        else:                             # detector region: a ring
+            fig.add_shape(type="circle", x0=X - r, x1=X + r, y0=Y - r, y1=Y + r, layer="above",
+                          line=dict(color=_rgba(color, dim), width=3 if (show_polare and level == "high") else 2))
+        text = f"{SHORT.get(m.finding_type, m.finding_type)} {m.score:.0f}"
+        gradcam = m.finding_type == "unknown"   # hot-spot labels sit above, region labels below: no collisions
+        fig.add_annotation(x=X, y=Y + r + 0.012 if gradcam else Y - r - 0.012, text=text, showarrow=False,
+                           yanchor="bottom" if gradcam else "top", opacity=max(dim, 0.6),
+                           font=dict(size=11, color=theme.TEXT, family=theme.MONO),
+                           bgcolor="rgba(11,14,19,0.70)", borderpad=2)
+        xs.append(X)
+        ys.append(Y)
+        kind = "Grad-CAM hot spot" if m.finding_type == "unknown" else m.finding_type.replace("_", " ")
+        hover.append(f"<b>{label(m.model_id)}</b> {m.model_version}<br>{kind} · score {m.score:.0f}")
+        if show_polare and card:
+            side = -1 if gradcam else 1   # stars of the two models sit on opposite shoulders
+            sx.append(X + side * (0.72 * r + 0.012))
+            sy.append(Y + (0.2 * r if gradcam else 0.72 * r + 0.012))
+            shover.append(f"<b>Polare · {theme.TRUST_LABEL[level]}</b><br>{_wrap(card.line or card.message)}")
+    if xs:   # invisible, generous hover target on each mark
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers", hovertext=hover, hoverinfo="text",
+                                 marker=dict(size=26, color="rgba(0,0,0,0)")))
+    if sx:
+        color = theme.TRUST_COLORS[level]
+        fig.add_trace(go.Scatter(
+            x=sx, y=sy, mode="markers", hovertext=shover, hoverinfo="text",
+            marker=dict(symbol="star-diamond-open" if level == "low" else "star-diamond", size=STAR_SIZE[level],
+                        color=color, line=dict(color="#0b0e13" if level != "low" else color,
+                                               width=1.5 if level != "low" else 2))))
+
+
+def legend_html(show_polare: bool) -> str:
+    a, b = theme.MODEL_COLORS["model_a"], theme.MODEL_COLORS["model_b"]
+    chips = [theme.chip("Model A mark", ring=a), theme.chip("Model B hot spot (Grad-CAM)", dot=b)]
+    if show_polare:
+        chips += [f'<span class="pl-chip">{theme.star(lv)} {theme.TRUST_LABEL[lv]}</span>'
+                  for lv in ("high", "moderate", "low")]
+    return theme.row(*chips)
