@@ -14,7 +14,7 @@ Do this before anything else, then read the `AGENTS.md` in the module you are ab
 1. The Makefile calls `python` and `pip` directly, and the project needs Python 3.10+. macOS ships
    only `python3` (3.9), so create and activate a virtualenv first:
    `python3.12 -m venv .venv && source .venv/bin/activate` (any 3.10+ interpreter works; `.venv/` is gitignored).
-2. `make setup`, then `make demo-check`. Expect `81 passed` and `demo-check OK`. `data/` is generated
+2. `make setup`, then `make demo-check`. Expect `86 passed` and `demo-check OK`. `data/` is generated
    locally and gitignored, so a fresh clone has no data until this runs.
 3. No API key is needed. Without one the app runs in rules-only mode, which is the demo default.
    Never read or print `.env`.
@@ -39,6 +39,9 @@ Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe change
   `app/views/vindr_sample.py`). Real four-view images with the dataset's reference boxes and one synthetic
   report per exam, in the Reading room and Data curation pages. Follow-up, pathology and model performance
   are shown as unavailable there. The synthetic cohort stays the default and the shareable build.
+- Done (December 2): simulated AI marks on the VinDr-Mammo images (`data/vindr_marks.py`) and the Polare
+  check on them (`overlay.py`), under their own toggles. The marks are labeled simulated everywhere, every
+  line and count comes from the synthetic cohort's history, and the marks never enter the ledger.
 - Models are placeholders (`model_a` commercial detector, `model_b` open-source classifier with
   Grad-CAM). No real model output is connected.
 - Data is synthetic. EMBED is the planned source for images and outcomes; no adapter exists yet.
@@ -71,6 +74,10 @@ Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe change
   only. Test against invented fixtures (`tests/test_vindr.py`); on the real sample run `make vindr-check`,
   which prints counts only. Never open or print a case. Never turn a recorded BI-RADS category or a
   reference box into an outcome, a sensitivity or a predictive value.
+- **Simulated marks on real images are labeled simulated** on the image, in the legend and on every card,
+  and stay apart from the dataset's reference boxes (circles against dotted squares, model colors against
+  violet). A simulated mark on a reader's box is not a hit and is never counted. No simulated outcome is
+  ever attached to a real exam.
 
 ## Architecture
 Three layers. Each talks only to the one below it, through `src/polare/contracts.py`.
@@ -79,6 +86,7 @@ DATA LAYER    src/polare/data/
   simulator.py -> data/*.jsonl -> loaders.py (World: exams, inference log, reports, pathology, codes)
   models.py (ModelSpec registry)   parameters.py (parameter registry)   geometry.py   images.py
   vindr.py + vindr_reports.py      optional local VinDr-Mammo sample: images, reference boxes, synthetic reports
+  vindr_marks.py                   simulated AI marks for that sample (demonstration only, never stored)
         |
 AGENT LAYER   src/polare/agent/
   curation.py    report text -> StructuredReport; pathology -> Outcome; marks labeled   => Ledger
@@ -93,14 +101,16 @@ AGENT LAYER   src/polare/agent/
 UI LAYER      app/
   streamlit_app.py, state.py, theme.py, viewer.py, charts.py, cases.py, views/*.py
 ```
-`src/polare/pipeline.py` wires the chain (`build()` -> `Pipeline`). JSON Schemas in `contracts/` are
+`src/polare/pipeline.py` wires the chain (`build()` -> `Pipeline`). `src/polare/overlay.py` reads an exam
+that is not in the ledger (a VinDr-Mammo exam with simulated marks) against the ledger's history without
+adding it to anything. JSON Schemas in `contracts/` are
 generated from `contracts.py` with `make schemas`; `docs/knowledge-base.md` is generated from
 `knowledge/evidence.json` with `make kb`. Never edit either by hand.
 
 ## Module ownership (edit only your own files unless asked)
 | Files | Owner | Has its own AGENTS.md |
 |---|---|---|
-| `src/polare/data/` + `contracts.py` + `pipeline.py` | @rogyizac (Rohan) | yes |
+| `src/polare/data/` + `contracts.py` + `pipeline.py` + `overlay.py` | @rogyizac (Rohan) | yes |
 | `src/polare/agent/`: `curation.py`, `evaluation.py`, `profile.py`, `knowledge.py` + `knowledge/` | @aawez | yes (shared) |
 | `src/polare/agent/`: `assist.py`, `agent.py`, `llm.py` | @theodapamede | yes (shared) |
 | `app/` + `.streamlit/` | @f10409 | yes |

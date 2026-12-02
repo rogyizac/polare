@@ -20,12 +20,14 @@ ALL = "All"
 PER_ROW = 3
 
 
-def button(model_id: str, kind: str, group: dict | None, line: str, key: str, exam_density: str | None = None) -> None:
-    """A link under a card that opens the past cases behind its line. Nothing if the line has none."""
+def button(model_id: str, kind: str, group: dict | None, line: str, key: str, exam_density: str | None = None,
+           note: str = "") -> None:
+    """A link under a card that opens the past cases behind its line. Nothing if the line has none.
+    `note` is shown in the dialog when the exam on screen is not part of that history."""
     if group is None:
         return
     if st.button("See similar cases", key=f"similar_{key}", type="tertiary"):
-        _dialog(model_id, kind, group, line, key, exam_density)
+        _dialog(model_id, kind, group, line, key, exam_density, note)
 
 
 def _tiles(everything: SimilarCases, choice: str, exam_density: str | None) -> None:
@@ -65,12 +67,14 @@ def _pile(column, title: str, total: int, examples: list[CaseExample], model_id:
 
 
 @st.dialog("Similar past cases", width="large")
-def _dialog(model_id: str, kind: str, group: dict, line: str, key: str, exam_density: str | None) -> None:
+def _dialog(model_id: str, kind: str, group: dict, line: str, key: str, exam_density: str | None,
+            note: str = "") -> None:
     p, spec = state.current(), get_model(model_id)
     everything = state.similar(p, model_id, kind, group)
     names = [ALL] + [d.density for d in everything.by_density]
     st.html(theme.line(line) + '<div class="pl-muted" style="margin-top:4px">Past exams at this site with a known '
-            '12-month outcome. Counts are also given for each breast density.</div>')
+            '12-month outcome. Counts are also given for each breast density.</div>'
+            + (f'<div class="pl-muted" style="margin-top:4px"><b>{theme.esc(note)}</b></div>' if note else ""))
     choice = st.segmented_control("Breast density", names, default=ALL, key=f"density_{key}") or ALL
     cases = everything if choice == ALL else state.similar(p, model_id, kind, group, density=choice)
     _tiles(everything, choice, exam_density)

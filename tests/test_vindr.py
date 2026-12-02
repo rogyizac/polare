@@ -13,7 +13,10 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from polare import overlay
+from polare.contracts import ExamContext, FindingType
 from polare.data import vindr
+from polare.data import vindr_marks as sim
 from polare.data import vindr_reports as reports
 from polare.data.loaders import DEFAULT_DIR
 
@@ -247,6 +250,82 @@ def test_real_data_patterns_are_ignored_by_git():
     assert {"real_data/", "*.dicom", "*.dcm", reports.REPORTS_FILE} <= set(ignored)
 
 
+# ---------------------------------------------------------------- simulated AI marks
+
+def _simulated(sample, exam_id):
+    images = vindr.VindrImages(sample, height=280, width=200)
+    panels = {panel: images.view(exam_id, *panel) for panel in vindr.PANELS}
+    study = sample.study(exam_id)
+    attributes, provenance = vindr.study_context(study)
+    outputs = sim.simulate(exam_id, panels, images.boxes(exam_id), attributes.get("density", ""),
+                           __import__("datetime").date(2026, 12, 1))
+    return outputs, panels, images.boxes(exam_id), ExamContext(exam_id=exam_id, attributes=attributes,
+                                                               provenance=provenance)
+
+
+def test_simulated_marks_are_deterministic_inside_the_breast_and_follow_the_model_habits(sample):
+    seen = set()
+    for exam in sample.ids():
+        outputs, panels, boxes, _ = _simulated(sample, exam)
+        assert [o.model_dump() for o in outputs] == [o.model_dump() for o in _simulated(sample, exam)[0]]
+        assert [o.model_id for o in outputs] == ["model_a", "model_b"]          # both ran, even with no mark
+        for out in outputs:
+            assert len({m.mark_id for m in out.marks}) == len(out.marks)
+            for m in out.marks:
+                panel = panels[(m.laterality.value, m.view.value)]
+                assert panel[int(m.y * panel.shape[0]), int(m.x * panel.shape[1])] > 12   # on breast tissue
+                assert (m.finding_type == FindingType.UNKNOWN) == (out.model_id == "model_b")   # B names no type
+                seen.add((out.model_id, m.finding_type.value))
+        for box in boxes:   # what each model leaves on a boxed finding
+            on = {o.model_id: [m for m in o.marks if (m.laterality.value, m.view.value) == (box.laterality, box.view)
+                               and box.x0 <= m.x <= box.x1 and box.y0 <= m.y <= box.y1] for o in outputs}
+            kind = sim.box_type(box)
+            assert len(on["model_a"]) == 1 and on["model_a"][0].finding_type == kind
+            assert len(on["model_b"]) == (0 if kind == FindingType.CALCIFICATION else 1)    # B is silent on calcifications
+    assert ("model_a", "mass") in seen and ("model_a", "calcification") in seen
+
+
+def test_context_uses_only_what_the_dataset_records(sample):
+    for study in sample.studies:
+        attributes, provenance = vindr.study_context(study)
+        assert set(attributes) <= {"density", "density_group", "age_band"} and set(provenance) == set(attributes)
+        assert attributes["density"] == study.density["R"]
+    assert sim.NOTICE.line == "These AI marks are simulated, not model output."
+    assert len(sim.NOTICE.line.split()) <= 9 and not re.search(r"\d", sim.NOTICE.line)
+
+
+def test_polare_reads_simulated_marks_from_history_without_changing_it(sample, pipe):
+    ev = pipe.evaluator
+    before = (len(ev.marks), len(pipe.ledger.marks), len(pipe.ledger.exams), ev.baseline,
+              ev.mark_counts("model_a"), ev.mark_counts("model_b"), len(pipe.ledger.world.ai_exams))
+    lines, n_marks = set(), 0
+    for exam in sample.ids():
+        outputs, _, _, context = _simulated(sample, exam)
+        brief, marks = overlay.brief(pipe, outputs, context, sim.CARD_ROWS)
+        n_marks += len(marks)
+        assert len(brief.cards) == len(marks) == sum(len(o.marks) for o in outputs)
+        assert set(marks.agreement) <= {"both", "only"} and exam not in set(pipe.ledger.exams.exam_id)
+        for card in brief.cards:
+            assert [r.label for r in card.why[-2:]] == ["This mark", "History"] and "Synthetic cohort" in card.why[-1].text
+            assert card.generated_by == "rules" and card.line and not re.search(r"\d", card.line)
+            if card.model_id == "model_b":
+                assert not any(word in card.line.lower() for word in ("mass", "calcification", "asymmetr", "distortion"))
+            lines.add(card.line)
+        for spot in brief.blind_spots:
+            assert spot.why[-1].label == "History"
+    after = (len(ev.marks), len(pipe.ledger.marks), len(pipe.ledger.exams), ev.baseline,
+             ev.mark_counts("model_a"), ev.mark_counts("model_b"), len(pipe.ledger.world.ai_exams))
+    assert before == after and n_marks >= 4
+    assert any(line.startswith("Both models flag this spot") for line in lines)
+
+
+def test_the_overlay_is_read_only(pipe):
+    view = overlay._With(pipe.ledger, marks=None)
+    with pytest.raises(AttributeError):
+        view.marks = pipe.ledger.marks
+    assert view.marks is None and view.as_of == pipe.ledger.as_of
+
+
 # ---------------------------------------------------------------- the app
 
 def _html(at) -> str:
@@ -301,10 +380,11 @@ def test_reading_room_shows_the_sample_with_its_report_and_what_is_unavailable(s
     page = _html(at)
     assert page.count(vindr.REPORT_LABEL) >= 2                       # the chip, and the first line of the text
     assert all(theme_line in page for theme_line in (n.line for n in vindr.UNAVAILABLE))
-    assert page.count(">Unavailable<") >= 2 and vindr.NO_MARKS in page and "rules only" in page
+    assert page.count(">Unavailable<") >= 2 and sim.OFF_HINT in page and "rules only" in page
     assert not IDENTIFIER.search(page)
-    assert not any(t.label in ("AI outputs", "Polare check") for t in at.toggle)
-    assert not any(b.label == "See similar cases" for b in at.button)
+    assert not any(t.label == "AI outputs" for t in at.toggle)          # the synthetic cohort's toggle is gone
+    assert next(t for t in at.toggle if t.label == "Polare check").disabled
+    assert not any(b.label == "See similar cases" for b in at.button) and sim.NOTICE.line not in page
     assert next(t for t in at.toggle if t.label.startswith("LLM wording")).disabled
 
     with_mass = next(s.exam_id for s in sample.studies if s.boxes and s.age == 52)
@@ -329,3 +409,28 @@ def test_other_pages_in_vindr_mode(module, expected, sample_root, monkeypatch):
     assert all(text in page for text in expected) and not IDENTIFIER.search(page)
     if module == "data_curation":
         assert "12-month outcome known" not in page and "Stored AI marks (" not in page
+
+
+@needs_cohort
+def test_simulated_marks_and_polare_check_on_a_sample_exam(sample_root, sample, monkeypatch):
+    monkeypatch.setenv(vindr.ENV_ROOT, str(sample_root))
+    monkeypatch.setenv("POLARE_DATA_SOURCE", "vindr")
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    with_mass = next(s.exam_id for s in sample.studies if s.boxes and s.age == 52)
+    next(s for s in at.selectbox if s.label == "Exam").set_value(with_mass).run()
+    next(t for t in at.toggle if t.label == "Simulated AI outputs").set_value(True).run()
+    assert not at.exception, at.exception
+    page = _html(at)
+    assert sim.NOTICE.line in page and "Simulated AI marks on this exam (" in page and page.count(">Simulated<") >= 3
+    assert '<details class="pl-why">' in page and "Model A mark, simulated" in page       # the notice's own Why
+    assert not any(b.label == "See similar cases" for b in at.button)                       # Polare check still off
+
+    next(t for t in at.toggle if t.label == "Polare check").set_value(True).run()
+    assert not at.exception, at.exception
+    page = _html(at)
+    assert "Both models flag this spot" in page and "Synthetic cohort only." in page
+    assert all(n.line in page for n in vindr.UNAVAILABLE) and vindr.REPORT_LABEL in page   # still said, still shown
+    assert not IDENTIFIER.search(page)
+    next(b for b in at.button if b.label == "See similar cases").click().run()
+    assert not at.exception, at.exception
+    assert sim.PAST_CASES_NOTE in _html(at) and "All densities" in _html(at)

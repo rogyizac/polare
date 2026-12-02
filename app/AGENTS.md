@@ -15,6 +15,9 @@ The UI layer. Streamlit, `make app` → http://localhost:8501
   sample (Settings → Data source, offered only when the sample folder exists). Real images in the four-view
   layout, the dataset's reference boxes under their own toggle, the labeled synthetic report, and cards that
   say follow-up, pathology and model performance are unavailable. The other pages show a one-line banner.
+  "Simulated AI outputs" draws simulated marks and "Polare check" reads them from the synthetic cohort's
+  history (`state.vindr_assist()`), with the notice card, the "Simulated" chips and the note in the
+  similar-cases dialog saying so.
 
 Reading flow: the exam opens with no AI. "AI outputs" shows the marks. "Polare check" adds a star per mark
 (gold = worth a close look, pale = mixed record, gray outline = low yield). Hovering a star shows one plain line;
@@ -44,7 +47,9 @@ Rules
   the app may do it, except the "Reveal 12-month outcome" toggle.
 - VinDr-Mammo sample: read it only through `state.vindr_sample()`, `state.vindr_view_uri()` and
   `state.vindr_boxes()`. Show the alias, never a dataset identifier. Reference boxes are dotted squares in
-  `theme.REFERENCE`, never circles and never a model color. No AI mark, star, trust level, count or similar
-  case in this mode, and no LLM. The viewer label is `vindr.IMAGE_LABEL`, the footer `vindr.FOOTER`. Do not
-  take screenshots of this mode for a pull request or a slide.
+  `theme.REFERENCE`, never circles and never a model color. AI marks, stars, counts and similar cases appear
+  only behind the "Simulated AI outputs" toggle, always with the simulated notice, the "Simulated" chip on
+  each card and `mark_note` in the hover text. No LLM in this mode and no outcome reveal. The viewer label is
+  `vindr.IMAGE_LABEL`, the footer `vindr.FOOTER`. Do not take screenshots of this mode for a pull request or
+  a slide.
 - After a UI change: `make test` (tests/test_app.py renders every page) and look at the page in a browser.

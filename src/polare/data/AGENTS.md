@@ -19,6 +19,11 @@ The data layer: what a site already has, and the data model. Also owns `../contr
   inverted), mirrors the chest wall to the left, crops a right and left pair to one size and moves the
   dataset's boxes with the image (`ViewTransform`). `check()` validates the sample and prints counts only.
   A study has no outcome and no mark by construction; the text the app shows for that lives here too.
+- `vindr_marks.py`: simulated AI output for a sample exam, as `AIOutput` objects: what the two placeholder models
+  could have left, following the habits `BEHAVIORS` gives them in the simulator. Deterministic per exam alias,
+  inside breast tissue, never stored. `../overlay.py` then builds the usual `ExamBrief` for that exam from the
+  synthetic cohort's history, through a read-only view of the evaluator: the outside exam never enters a count.
+  Keep the word "simulated" on everything that comes out of it, and never simulate an outcome for a real exam.
 - `vindr_reports.py`: the deterministic report generator for that sample. One report per exam, written only
   from the annotations, every one starting with `REPORT_LABEL`.
 

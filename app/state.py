@@ -14,12 +14,13 @@ import streamlit as st
 from PIL import Image
 
 import viewer
+from polare import overlay
 from polare.agent import llm
 from polare.agent.agent import assist
 from polare.agent.similar import similar_cases
-from polare.contracts import AIMark, CaseExample, ExamBrief, Parameter, SimilarCases, TrustLevel
+from polare.contracts import AIMark, CaseExample, ExamBrief, ExamContext, Parameter, SimilarCases, TrustLevel
 from polare.data import parameters as P
-from polare.data import vindr
+from polare.data import vindr, vindr_marks
 from polare.data.images import SyntheticImages
 from polare.data.loaders import DEFAULT_DIR, World, load_world
 from polare.pipeline import Pipeline, build
@@ -192,8 +193,14 @@ def vindr_sample() -> vindr.VindrSample:
 
 
 @st.cache_data(show_spinner="Reading the images…", max_entries=96)
+def _vindr_panel(root: str, stamp: float, exam_id: str, laterality: str, view: str):
+    """One view in the canonical frame, held in memory only: nothing is written to disk."""
+    return _vindr(root, stamp)[1].view(exam_id, laterality, view)
+
+
+@st.cache_data(show_spinner=False, max_entries=96)
 def _vindr_uri(root: str, stamp: float, exam_id: str, laterality: str, view: str) -> str:
-    arr = _vindr(root, stamp)[1].view(exam_id, laterality, view)
+    arr = _vindr_panel(root, stamp, exam_id, laterality, view)
     if laterality == "R":
         arr = arr[:, ::-1]
     buf = io.BytesIO()
@@ -208,3 +215,23 @@ def vindr_view_uri(exam_id: str, laterality: str, view: str) -> str:
 
 def vindr_boxes(exam_id: str) -> list[vindr.ReferenceBox]:
     return _vindr(*_vindr_key())[1].boxes(exam_id)
+
+
+def vindr_assist(p: Pipeline, exam_id: str) -> tuple[ExamBrief, pd.DataFrame]:
+    """Simulated AI marks for a sample exam and how Polare would read them: the brief and the marks.
+
+    The marks are simulated (data/vindr_marks.py) and the history behind every line is the synthetic
+    cohort's. Rules only: no LLM, nothing stored, and the marks never enter the ledger.
+    """
+    key = _vindr_key()
+    cache = st.session_state.setdefault("_vindr_briefs", {})
+    cache_key = (key, as_of(), P.fingerprint(p.ledger.parameters), exam_id)
+    if cache_key not in cache:
+        sample, images = _vindr(*key)
+        panels = {panel: _vindr_panel(*key, exam_id, *panel) for panel in vindr.PANELS}
+        attributes, provenance = vindr.study_context(sample.study(exam_id))
+        outputs = vindr_marks.simulate(exam_id, panels, images.boxes(exam_id), attributes.get("density", ""),
+                                       p.ledger.as_of.date())
+        context = ExamContext(exam_id=exam_id, attributes=attributes, provenance=provenance)
+        cache[cache_key] = overlay.brief(p, outputs, context, vindr_marks.CARD_ROWS)
+    return cache[cache_key]

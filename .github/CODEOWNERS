@@ -2,6 +2,7 @@
 /src/polare/contracts.py            @rogyizac
 /src/polare/data/                   @rogyizac
 /src/polare/pipeline.py             @rogyizac
+/src/polare/overlay.py              @rogyizac
 /src/polare/agent/                  @theodapamede
 /src/polare/agent/curation.py       @aawez
 /src/polare/agent/evaluation.py     @aawez

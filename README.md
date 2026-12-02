@@ -106,7 +106,9 @@ make app-vindr   VINDR_ROOT=/path/to/vindr-mammo   # open the app on the sample
 
 Without `VINDR_ROOT` the folder is `real_data/vindr-mammo` (gitignored). The app offers the switch under *Settings → Data source* whenever that folder is complete; `POLARE_VINDR_ROOT` and `POLARE_DATA_SOURCE` in `.env` do the same as the make variables.
 
-VinDr-Mammo has no pathology, no later exams and no model output. In this mode follow-up, pathology and model performance are shown as unavailable, no AI mark is drawn, and a recorded BI-RADS category or a reference box is never read as an outcome, sensitivity or predictive value. Model profiles, similar past cases and the 12-month ledger keep coming from the synthetic cohort.
+VinDr-Mammo has no pathology, no later exams and no model output. In this mode follow-up, pathology and model performance are shown as unavailable, and a recorded BI-RADS category or a reference box is never read as an outcome, sensitivity or predictive value. Model profiles, similar past cases and the 12-month ledger keep coming from the synthetic cohort.
+
+To tell the story on a real image, turn on *Simulated AI outputs* and then *Polare check*. The marks are simulated: no model was run on these images. They follow the habits of the two placeholder models (Model B stays silent on calcifications, Model A leaves extra calcification marks in dense breasts) and are labeled "Simulated" on the image, in the legend and on every card. Polare then reads them exactly as it reads a worklist exam, using the exam's recorded density, and every line, count and similar case comes from the synthetic cohort's history. Nothing about the exam on screen is counted, and the simulated marks never enter the ledger.
 
 ## Supporting literature
 

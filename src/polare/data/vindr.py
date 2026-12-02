@@ -71,7 +71,8 @@ UNAVAILABLE = (
                                               "outcome and is never counted as one."),
     )),
     Notice("Model performance", "Model performance is unavailable for these exams.", (
-        WhyRow(label="AI marks", text="No model has been run on this sample, so there is no mark to show."),
+        WhyRow(label="AI marks", text="No model has been run on this sample. Any mark shown on these images is "
+                                      "simulated and labeled so."),
         WhyRow(label="Scoring", text="With no outcome, no mark could be scored. Agreement with a reference box is "
                                      "not sensitivity or predictive value."),
         WhyRow(label="Synthetic cohort", text="Model profiles and similar past cases are built from the synthetic "
@@ -89,7 +90,7 @@ CURATION_SUB = ("A local sample with images and reader annotations. The report i
 NO_REPORT = "No synthetic report is saved for this exam. Run `make vindr-reports` to write it."
 ANNOTATION_HELP = ("Boxes drawn by the dataset's readers, with their label. They are reference annotations, not "
                    "model output, and say nothing about what a model would mark.")
-NO_MARKS = "No model has been run on this exam."
+NOT_RECORDED = "not recorded in VinDr-Mammo"
 
 
 def flow(counts: dict) -> list[tuple[str, str, str]]:
@@ -238,6 +239,24 @@ def load_sample(root: Path | str | None = None) -> VindrSample:
     if incomplete:
         raise SampleError(f"{incomplete} exam(s) in the VinDr-Mammo sample do not have the four standard views.")
     return VindrSample(root=root, studies=studies)
+
+
+def study_context(study: Study) -> tuple[dict[str, str], dict[str, str]]:
+    """What is known about a sample exam before it is read, in the ledger's own vocabulary, and where
+    each value comes from. Only what the dataset records: density and age. Priors, history, implants,
+    surgery and the scanner are not in the dataset, so they are left out and read as unknown."""
+    from polare.data import parameters as P
+    attributes, provenance = {}, {}
+    sides = {value for value in study.density.values() if value}
+    if len(sides) == 1 and next(iter(sides)) in P.VALUE_ORDER["density"]:
+        density = next(iter(sides))
+        attributes["density"] = density
+        attributes["density_group"] = P.DENSE if density in ("C", "D") else P.NON_DENSE
+        provenance["density"] = provenance["density_group"] = "recorded by the dataset's readers"
+    if study.age is not None:
+        attributes["age_band"] = P.band(study.age, P.AGE_BANDS)
+        provenance["age_band"] = "image metadata"
+    return attributes, provenance
 
 
 # ---------------------------------------------------------------- pixels and geometry

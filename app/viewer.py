@@ -43,9 +43,11 @@ def _rgba(hex_color: str, alpha: float) -> str:
 
 def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: dict[tuple[str, str], TrustCard],
                 show_ai: bool, show_polare: bool, truth: dict | None = None, height: int = 440,
-                image_label: str = "SYNTHETIC IMAGE", reference: list | None = None) -> go.Figure:
+                image_label: str = "SYNTHETIC IMAGE", reference: list | None = None,
+                mark_note: str = "") -> go.Figure:
     """`image_label` names where the pixels come from. `reference` is a list of a dataset's own
-    annotation boxes (canonical frame); they are drawn as dotted squares in their own color."""
+    annotation boxes (canonical frame); they are drawn as dotted squares in their own color.
+    `mark_note` is added to every mark's hover text, for example to say that the marks are simulated."""
     fig = go.Figure()
     for (lat, view), x0 in OFFSETS.items():
         fig.add_layout_image(dict(source=uris[(lat, view)], xref="x", yref="y", x=x0, y=ASPECT, sizex=1,
@@ -60,7 +62,7 @@ def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: di
 
     if show_ai:
         for level in ("low", "moderate", "high"):   # brightest stars drawn last, on top
-            _add_marks(fig, marks, cards, show_polare, level)
+            _add_marks(fig, marks, cards, show_polare, level, mark_note)
     if reference:
         _add_reference(fig, reference)
     if truth and truth.get("cancer"):
@@ -81,7 +83,8 @@ def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: di
     return fig
 
 
-def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bool, level: str) -> None:
+def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bool, level: str,
+               note: str = "") -> None:
     xs, ys, hover, sx, sy, shover = [], [], [], [], [], []
     for m in marks.itertuples():
         card = cards.get((m.model_id, m.mark_id))
@@ -108,7 +111,8 @@ def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bo
         xs.append(X)
         ys.append(Y)
         kind = "Grad-CAM hot spot" if m.finding_type == "unknown" else m.finding_type.replace("_", " ")
-        hover.append(f"<b>{label(m.model_id)}</b> {m.model_version}<br>{kind} · score {m.score:.0f}")
+        hover.append(f"<b>{label(m.model_id)}</b> {m.model_version}<br>{kind} · score {m.score:.0f}"
+                     + (f"<br>{note}" if note else ""))
         if show_polare and card:
             side = -1 if gradcam else 1   # stars of the two models sit on opposite shoulders
             sx.append(X + side * (0.72 * r + 0.012))
@@ -192,9 +196,10 @@ def thumbnail(arr: np.ndarray, laterality: str, view: str, marks: list[AIMark], 
     return img
 
 
-def legend_html(show_polare: bool) -> str:
+def legend_html(show_polare: bool, simulated: bool = False) -> str:
     a, b = theme.MODEL_COLORS["model_a"], theme.MODEL_COLORS["model_b"]
-    chips = [theme.chip("Model A mark", ring=a), theme.chip("Model B hot spot (Grad-CAM)", dot=b)]
+    tag = ", simulated" if simulated else ""
+    chips = [theme.chip(f"Model A mark{tag}", ring=a), theme.chip(f"Model B hot spot (Grad-CAM{tag})", dot=b)]
     if show_polare:
         chips += [f'<span class="pl-chip">{theme.star(lv)} {theme.TRUST_LABEL[lv]}</span>'
                   for lv in ("high", "moderate", "low")]

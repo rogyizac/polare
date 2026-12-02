@@ -3,7 +3,12 @@
 These exams have images, reader annotations and a synthetic report derived from them. They have
 no pathology, no follow-up and no model output, so both pages show those as unavailable and never
 read a recorded BI-RADS category or a reference box as an outcome or as model performance.
-The UI only lays this out: the data, the report text and the wording come from polare.data.vindr.
+
+To tell Polare's story on a real image, the Reading room can also draw simulated AI marks
+(data/vindr_marks.py) and run the Polare check on them. Every line and count then comes from the
+synthetic cohort's history, and the page says so: the marks are labeled simulated, the reference
+boxes keep their own toggle, shape and color, and nothing about this exam is counted.
+The UI only lays this out: the data, the report text and the wording come from the data and agent layers.
 """
 
 from __future__ import annotations
@@ -11,10 +16,14 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+import cases
 import state
 import theme
 import viewer
+from polare.agent.similar import CANCERS, MARKS
 from polare.data import vindr
+from polare.data import vindr_marks as sim
+from polare.data.models import label
 
 SIDE_NAME = {"R": "right", "L": "left"}
 
@@ -89,6 +98,46 @@ def _context_strip(study: vindr.Study) -> None:
     st.html(theme.row(*chips))
 
 
+def _simulated_chip() -> str:
+    return theme.chip("Simulated", title=sim.MARK_NOTE)
+
+
+def _mark_cards(brief, marks: pd.DataFrame, show_polare: bool, density: str) -> None:
+    """One card per simulated mark: what it is, then Polare's line with the counts behind "Why"."""
+    by_key = {(c.model_id, c.mark_id): c for c in brief.cards}
+    order = [(c.model_id, c.mark_id) for c in brief.cards]
+    for m in sorted(marks.itertuples(), key=lambda m: order.index((m.model_id, m.mark_id))):
+        card = by_key[(m.model_id, m.mark_id)]
+        level = card.trust_level.value
+        kind = "Grad-CAM hot spot" if m.finding_type == "unknown" else m.finding_type.replace("_", " ").capitalize()
+        head = (f'<span class="pl-dot" style="background:{theme.MODEL_COLORS[m.model_id]}"></span> '
+                f'<b>{theme.esc(label(m.model_id))}</b> <span class="pl-muted">{theme.esc(m.model_version)}</span> '
+                f'&nbsp;{theme.esc(kind)} · {m.laterality} {m.view} · score {m.score:.0f} &nbsp;{_simulated_chip()}')
+        if not show_polare:
+            st.html(theme.card(head, "note"))
+            continue
+        body = (f'{head} &nbsp; {theme.star(level, 13)} <b>{theme.TRUST_LABEL[level]}</b>'
+                f'{theme.line(card.line or card.message)}{theme.why(card.why)}')
+        with st.container(gap=None):
+            st.html(theme.card(body, level))
+            cases.button(card.model_id, MARKS, card.group, card.line, exam_density=density,
+                         key=f"vindr_{brief.exam_id}_{card.model_id}_{card.mark_id}", note=sim.PAST_CASES_NOTE)
+
+
+def _exam_notes(brief, density: str) -> None:
+    """What Polare would add for the exam as a whole, from the synthetic cohort's history."""
+    st.html(theme.card(theme.line(brief.summary), "note", "Simulated marks, read against the synthetic cohort"))
+    for text in brief.adjudication:
+        st.html(theme.card(theme.line(text), "note"))
+    if brief.blind_spots:
+        theme.heading("What the AI may miss here")
+    for i, b in enumerate(brief.blind_spots):
+        with st.container(gap=None):
+            st.html(theme.card(theme.note(b.line or b.text) + theme.why(b.why), "moderate"))
+            cases.button(b.model_id, CANCERS, b.group, b.line, exam_density=density,
+                         key=f"vindr_{brief.exam_id}_{b.model_id}_miss{i}", note=sim.PAST_CASES_NOTE)
+
+
 def render_reading() -> None:
     sample = _sample()
     if sample is None:
@@ -100,30 +149,50 @@ def render_reading() -> None:
     study = sample.study(st.session_state.vindr_exam)
 
     _context_strip(study)
-    c1, c2 = st.columns([2.2, 6.8], vertical_alignment="center")
+    c1, c2, c3 = st.columns([2.1, 2.0, 4.9], vertical_alignment="center")
     show_boxes = c1.toggle("VinDr-Mammo annotations", key="vindr_boxes", help=vindr.ANNOTATION_HELP)
-    if show_boxes:
-        c2.html(viewer.reference_legend_html(vindr.SOURCE))
+    show_ai = c2.toggle("Simulated AI outputs", key="vindr_ai", help=sim.NOTICE.why[0].text)
+    show_polare = c3.toggle("Polare check", key="vindr_polare", disabled=not show_ai,
+                            help=sim.NOTICE.why[1].text) and show_ai
+    legend = [viewer.reference_legend_html(vindr.SOURCE)] if show_boxes else []
+    if show_ai:
+        legend.append(viewer.legend_html(show_polare, simulated=True))
+    if legend:
+        st.html("".join(legend))
     try:
         uris = {panel: state.vindr_view_uri(study.exam_id, *panel) for panel in vindr.PANELS}
         boxes = state.vindr_boxes(study.exam_id) if show_boxes else None
+        brief, marks = state.vindr_assist(state.current(), study.exam_id) if show_ai else (None, pd.DataFrame())
     except vindr.SampleError as error:
         st.html(theme.card(theme.esc(str(error)), "note"))
         theme.footer(vindr.FOOTER)
         return
-    st.plotly_chart(viewer.exam_figure(uris, pd.DataFrame(), {}, False, False, None,
-                                       image_label=vindr.IMAGE_LABEL, reference=boxes),
+    if show_ai:
+        st.html(theme.card(f'{_simulated_chip()}{theme.line(sim.NOTICE.line)}{theme.why(sim.NOTICE.why)}', "moderate"))
+    cards = {(c.model_id, c.mark_id): c for c in brief.cards} if brief else {}
+    st.plotly_chart(viewer.exam_figure(uris, marks, cards, show_ai, show_polare, None,
+                                       image_label=vindr.IMAGE_LABEL, reference=boxes, mark_note=sim.MARK_NOTE),
                     config=theme.PLOT_CONFIG, key="vindr_viewer")
     if show_boxes and not study.boxes:
         st.html(theme.card("No localized finding is annotated on this exam.", "note"))
 
+    density = next(iter({d for d in study.density.values() if d}), "unknown")
     left, right = st.columns([3, 2])
     with left:
+        if show_ai:
+            theme.heading(f"Simulated AI marks on this exam ({len(marks)})")
+            if marks.empty:
+                st.html(theme.card("Neither simulated model left a mark on this exam.", "note"))
+            else:
+                _mark_cards(brief, marks, show_polare, density)
+        else:
+            theme.heading("AI marks on this exam (0)")
+            st.html(theme.card(theme.esc(sim.OFF_HINT), "note"))
         _report(study, "Report")
     with right:
-        theme.heading("AI marks on this exam (0)")
-        st.html(theme.card(theme.esc(vindr.NO_MARKS), "note"))
         theme.heading("For this exam")
+        if show_polare:
+            _exam_notes(brief, density)
         _unavailable()
     theme.footer(vindr.FOOTER)
 
