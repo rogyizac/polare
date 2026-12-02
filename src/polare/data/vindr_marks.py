@@ -32,7 +32,7 @@ LABEL_TYPES = {"mass": FT.MASS, "suspicious calcification": FT.CALCIFICATION, "a
                "focal asymmetry": FT.ASYMMETRY, "global asymmetry": FT.ASYMMETRY,
                "architectural distortion": FT.ARCHITECTURAL_DISTORTION}
 A_RADIUS, B_RADIUS = (0.035, 0.085), (0.09, 0.15)
-APART = 0.06    # stray marks of the two models keep at least this gap, so they never "agree" by accident
+APART = 0.12    # gap kept around a stray mark: no accidental "agreement", and room for both labels
 
 MARK_NOTE = "Simulated mark, not model output"
 NOTICE = Notice("Simulated", "These AI marks are simulated, not model output.", (
@@ -57,19 +57,46 @@ def box_type(box: ReferenceBox) -> FindingType | None:
     return next((LABEL_TYPES[label.casefold()] for label in box.labels if label.casefold() in LABEL_TYPES), None)
 
 
-def _inside(panel: np.ndarray, radius: float) -> tuple[np.ndarray, int]:
-    """Coarse grid of places where a mark of this radius sits wholly inside the breast."""
+def breast_outline(panel: np.ndarray) -> tuple[np.ndarray, int]:
+    """The breast as a solid shape on a coarse grid, and the cell size in pixels.
+
+    Fatty tissue can be as dark as air, so the bright-pixel mask has holes. A mark has to stay inside
+    the skin line, not inside the bright parts: each row is filled from the chest wall out to the last
+    cell that is breast."""
     grid, step = _breast_grid(panel > TISSUE_LEVEL * 255)
-    reach = math.ceil(radius * panel.shape[1] / step)
-    for _ in range(reach):   # erode: every neighbour must be breast too
-        shrunk = grid.copy()
-        shrunk[1:, :] &= grid[:-1, :]
-        shrunk[:-1, :] &= grid[1:, :]
-        shrunk[:, 1:] &= grid[:, :-1]
-        shrunk[:, :-1] &= grid[:, 1:]
-        shrunk[0, :] = shrunk[-1, :] = shrunk[:, -1] = False
-        grid = shrunk
-    return grid, step
+    solid = np.zeros_like(grid)
+    for row in np.flatnonzero(grid.any(axis=1)):
+        solid[row, :np.flatnonzero(grid[row])[-1] + 1] = True
+    return solid, step
+
+
+def _erode(grid: np.ndarray) -> np.ndarray:
+    """One step inward, with all eight neighbours: what is left is at least one cell from the outside."""
+    rows = grid.copy()
+    rows[1:, :] &= grid[:-1, :]
+    rows[:-1, :] &= grid[1:, :]
+    out = rows.copy()
+    out[:, 1:] &= rows[:, :-1]
+    out[:, :-1] &= rows[:, 1:]
+    out[0, :] = out[-1, :] = out[:, 0] = out[:, -1] = False   # every panel edge is outside, the chest wall too:
+    return out                                                # a ring across it would land on the other breast
+
+
+def _inside(breast: np.ndarray, step: int, width: int, radius: float) -> np.ndarray:
+    """Places on the coarse grid where a mark of this radius sits wholly inside the breast."""
+    for _ in range(math.ceil(radius * width / step)):
+        breast = _erode(breast)
+    return breast
+
+
+def _room(breast: np.ndarray, step: int, shape: tuple[int, int], x: float, y: float, limit: float) -> float:
+    """How large a circle fits inside the breast around a point, in panel widths (at most `limit`)."""
+    h, w = shape
+    row, col = min(int(y * h) // step, breast.shape[0] - 1), min(int(x * w) // step, breast.shape[1] - 1)
+    steps = 0
+    while breast[row, col] and steps * step / w < limit:
+        breast, steps = _erode(breast), steps + 1
+    return min(limit, max(steps - 1, 0) * step / w)
 
 
 def _gap(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -77,11 +104,11 @@ def _gap(a: tuple[float, float], b: tuple[float, float]) -> float:
     return math.hypot(a[0] - b[0], (a[1] - b[1]) * ASPECT)
 
 
-def _stray(rng, panel: np.ndarray, radius: float, boxes: list[ReferenceBox],
+def _stray(rng, breast: np.ndarray, step: int, shape: tuple[int, int], radius: float, boxes: list[ReferenceBox],
            taken: list[tuple[float, float, float]]) -> tuple[float, float] | None:
     """A place inside the breast, away from every reference box and from the marks already there."""
-    grid, step = _inside(panel, radius)
-    h, w = panel.shape
+    h, w = shape
+    grid = _inside(breast, step, w, radius)
     cells = np.argwhere(grid)
     rng.shuffle(cells)
     for row, col in cells[:400]:
@@ -103,6 +130,7 @@ def simulate(exam_id: str, panels: dict[tuple[str, str], np.ndarray], boxes: lis
     rng = np.random.default_rng(zlib.crc32(f"polare-simulated|{exam_id}".encode()))
     dense = density in ("C", "D")
     marks: dict[str, list[AIMark]] = {"model_a": [], "model_b": []}
+    breast = {key: breast_outline(panel) for key, panel in panels.items()}   # (solid shape, cell size)
     taken: dict[tuple[str, str], list[tuple[float, float, float]]] = {key: [] for key in panels}
 
     def add(model_id: str, laterality: str, view: str, x: float, y: float, radius: float, score: float,
@@ -117,15 +145,22 @@ def simulate(exam_id: str, panels: dict[tuple[str, str], np.ndarray], boxes: lis
         kind = box_type(box)
         if kind is None or (box.laterality, box.view) not in panels:
             continue
+        key = (box.laterality, box.view)
         cx, cy = (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2
         size = max(box.x1 - box.x0, (box.y1 - box.y0) * ASPECT) / 2
+
+        def fitted(x: float, y: float, wanted: float, smallest: float, key=key) -> float:
+            """The wanted radius, shrunk if needed so the mark does not spill past the skin line."""
+            return max(smallest, min(wanted, _room(*breast[key], panels[key].shape, x, y, wanted)))
+
         quiet_a = kind in (FT.ASYMMETRY, FT.ARCHITECTURAL_DISTORTION) and dense
         if not quiet_a:
             score = rng.uniform(72, 94) if kind == FT.MASS else rng.uniform(46, 88)
-            add("model_a", box.laterality, box.view, cx, cy, float(np.clip(size * 1.15, *A_RADIUS)), score, kind)
+            add("model_a", *key, cx, cy, fitted(cx, cy, float(np.clip(size * 1.15, *A_RADIUS)), 0.03), score, kind)
         if kind != FT.CALCIFICATION:
-            add("model_b", box.laterality, box.view, cx + rng.uniform(-0.015, 0.015), cy + rng.uniform(-0.015, 0.015),
-                float(np.clip(size * 1.7, *B_RADIUS)), rng.uniform(58, 92), FT.UNKNOWN)
+            bx, by = cx + rng.uniform(-0.015, 0.015), cy + rng.uniform(-0.015, 0.015)
+            add("model_b", *key, bx, by, fitted(bx, by, float(np.clip(size * 1.7, *B_RADIUS)), 0.06),
+                rng.uniform(58, 92), FT.UNKNOWN)
 
     views = sorted(panels)
     strays = [("model_b", FT.UNKNOWN, B_RADIUS, (22, 66))] * int(rng.choice([0, 1, 2], p=[0.40, 0.35, 0.25]))
@@ -136,7 +171,7 @@ def simulate(exam_id: str, panels: dict[tuple[str, str], np.ndarray], boxes: lis
     for model_id, kind, (r_lo, r_hi), (s_lo, s_hi) in strays:   # marks away from every reference box
         laterality, view = views[int(rng.integers(len(views)))]
         radius = float(rng.uniform(r_lo, min(r_hi, r_lo + 0.03)))
-        spot = _stray(rng, panels[(laterality, view)], radius,
+        spot = _stray(rng, *breast[(laterality, view)], panels[(laterality, view)].shape, radius,
                       [b for b in boxes if (b.laterality, b.view) == (laterality, view)], taken[(laterality, view)])
         if spot:
             add(model_id, laterality, view, *spot, radius, rng.uniform(s_lo, s_hi), kind)

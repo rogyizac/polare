@@ -263,6 +263,32 @@ def _simulated(sample, exam_id):
                                                                provenance=provenance)
 
 
+def _whole_mark_inside(panel, mark) -> bool:
+    """Every point of the mark's circle is inside the breast shape and inside its own panel."""
+    import math
+    solid, step = sim.breast_outline(panel)
+    h, w = panel.shape
+    radius = max(mark.radius - 1.5 * step / w, 0.0)             # the outline is known to about a cell
+    ring = [(mark.x + radius * math.cos(a), mark.y + radius * math.sin(a) / sim.ASPECT)
+            for a in np.linspace(0, 2 * math.pi, 36, endpoint=False)]
+    return all(0 <= x < 1 and 0 <= y < 1 and solid[min(int(y * h) // step, solid.shape[0] - 1),
+                                                   min(int(x * w) // step, solid.shape[1] - 1)] for x, y in ring)
+
+
+def test_a_mark_never_crosses_the_chest_wall_or_the_skin_line():
+    panel = np.zeros((280, 200), dtype=np.uint8)
+    yy, xx = np.mgrid[0:280, 0:200]
+    panel[xx < 150 * np.sqrt(np.clip(1 - ((yy - 140) / 130) ** 2, 0, None))] = 120
+    solid, step = sim.breast_outline(panel)
+    assert sim._room(solid, step, panel.shape, 0.02, 0.5, 0.2) < 0.03      # next to the chest wall: almost no room
+    assert sim._room(solid, step, panel.shape, 0.35, 0.5, 0.2) > 0.15      # mid-breast: plenty
+    allowed = sim._inside(solid, step, panel.shape[1], 0.1)
+    assert allowed.any() and not allowed[:, 0].any() and not allowed[0].any()
+    dark = panel.copy()
+    dark[100:180, 20:90] = 0                                                # a fatty area as dark as air
+    assert sim.breast_outline(dark)[0][140 // step, 55 // step]             # still inside the breast shape
+
+
 def test_simulated_marks_are_deterministic_inside_the_breast_and_follow_the_model_habits(sample):
     seen = set()
     for exam in sample.ids():
@@ -274,6 +300,7 @@ def test_simulated_marks_are_deterministic_inside_the_breast_and_follow_the_mode
             for m in out.marks:
                 panel = panels[(m.laterality.value, m.view.value)]
                 assert panel[int(m.y * panel.shape[0]), int(m.x * panel.shape[1])] > 12   # on breast tissue
+                assert _whole_mark_inside(panel, m)        # not past the skin line, not across the chest wall
                 assert (m.finding_type == FindingType.UNKNOWN) == (out.model_id == "model_b")   # B names no type
                 seen.add((out.model_id, m.finding_type.value))
         for box in boxes:   # what each model leaves on a boxed finding

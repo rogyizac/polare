@@ -58,13 +58,14 @@ def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: di
                            font=dict(size=12, color=theme.TEXT_2, family=theme.MONO))
     for x_mid in (1.0, 3.08):
         fig.add_annotation(x=x_mid, y=0.03, text=image_label, showarrow=False, yanchor="bottom",
-                           font=dict(size=10, color=theme.MUTED, family=theme.MONO))
+                           font=dict(size=10, color=theme.MUTED, family=theme.MONO),
+                           bgcolor="rgba(0,0,0,0.65)", borderpad=2)
 
     if show_ai:
         for level in ("low", "moderate", "high"):   # brightest stars drawn last, on top
             _add_marks(fig, marks, cards, show_polare, level, mark_note)
-    if reference:
-        _add_reference(fig, reference)
+    if reference:   # with model marks on screen the boxes stay but their text moves to the hover: no pile-up
+        _add_reference(fig, reference, labels=not show_ai)
     if truth and truth.get("cancer"):
         for view in ("CC", "MLO"):
             x, y = geo.site_xy(truth["site"], view)
@@ -130,22 +131,27 @@ def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bo
                                                width=1.5 if level != "low" else 2))))
 
 
-def _add_reference(fig: go.Figure, boxes: list) -> None:
-    """A dataset's reference annotations: dotted squares with the recorded label. Not model output."""
+def _add_reference(fig: go.Figure, boxes: list, labels: bool = True) -> None:
+    """A dataset's reference annotations: dotted squares with the recorded label. Not model output.
+    The label is written above the box and runs toward the nipple, so it never crosses the chest wall
+    into the other breast's panel. `labels=False` keeps it for the hover text only."""
     xs, ys, hover = [], [], []
     for b in boxes:
         (xa, ya), (xb, yb) = _xy(b.laterality, b.view, b.x0, b.y0), _xy(b.laterality, b.view, b.x1, b.y1)
         x0, x1, y0, y1 = min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)
-        labels = ", ".join(b.labels)
+        text = ", ".join(b.labels)
         fig.add_shape(type="rect", x0=x0, x1=x1, y0=y0, y1=y1, layer="above",
                       line=dict(color=theme.REFERENCE, width=2, dash="dot"))
-        fig.add_annotation(x=x0, y=y1 + 0.012, text=labels, showarrow=False, xanchor="left", yanchor="bottom",
-                           font=dict(size=11, color=theme.TEXT, family=theme.MONO),
-                           bgcolor="rgba(11,14,19,0.70)", borderpad=2)
+        if labels:
+            right_breast = b.laterality == "R"   # its panel is mirrored: the nipple is to the left
+            fig.add_annotation(x=x1 if right_breast else x0, y=y1 + 0.012, text=text, showarrow=False,
+                               xanchor="right" if right_breast else "left", yanchor="bottom",
+                               font=dict(size=11, color=theme.REFERENCE, family=theme.MONO),
+                               bgcolor="rgba(11,14,19,0.80)", borderpad=2)
         xs.append((x0 + x1) / 2)
         ys.append((y0 + y1) / 2)
         recorded = f"<br>Recorded for this finding: {b.birads}" if b.birads else ""
-        hover.append(f"<b>Reference annotation (dataset readers)</b><br>{labels}{recorded}<br>Not model output")
+        hover.append(f"<b>Reference annotation (dataset readers)</b><br>{text}{recorded}<br>Not model output")
     if xs:
         fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers", hovertext=hover, hoverinfo="text",
                                  marker=dict(size=26, color="rgba(0,0,0,0)")))

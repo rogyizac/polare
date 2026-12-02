@@ -14,7 +14,7 @@ Do this before anything else, then read the `AGENTS.md` in the module you are ab
 1. The Makefile calls `python` and `pip` directly, and the project needs Python 3.10+. macOS ships
    only `python3` (3.9), so create and activate a virtualenv first:
    `python3.12 -m venv .venv && source .venv/bin/activate` (any 3.10+ interpreter works; `.venv/` is gitignored).
-2. `make setup`, then `make demo-check`. Expect `86 passed` and `demo-check OK`. `data/` is generated
+2. `make setup`, then `make demo-check`. Expect `87 passed` and `demo-check OK`. `data/` is generated
    locally and gitignored, so a fresh clone has no data until this runs.
 3. No API key is needed. Without one the app runs in rules-only mode, which is the demo default.
    Never read or print `.env`.
