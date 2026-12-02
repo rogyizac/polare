@@ -1,10 +1,34 @@
 # Polare
 
-**RSNA 2026 Vibe Coding Hackathon.** Polare tells a breast radiologist how far to rely on each AI mark on a screening mammogram. It keeps an outcome-linked record of what every AI model marked, checks it against what happened in the following 12 months, and learns in which contexts each model is reliable. At reading time it puts that history next to the mark: a bright star where marks like this have held up, a dim one where they have not. Each star carries one plain line; the counts behind it open under *Why*.
-
-It targets two problems: reading through many low-value AI marks (alert fatigue), and changing a correct read because the AI said otherwise (automation bias).
+**RSNA 2026 Vibe Coding Hackathon.** Polare is an agentic framework that helps breast radiologists understand, in real time, when an AI model's output on a screening mammogram is more or less reliable.
 
 > Synthetic data and placeholder models. Decision support only: Polare never states a diagnosis or a BI-RADS assessment.
+
+## The problem
+
+Breast radiologists face three main challenges when using AI-based cancer detection tools in screening mammography.
+
+1. **Automation bias.** When AI flags a suspicious area, radiologists may give the flag more weight than it deserves.
+2. **Radiologist burnout.** Checking a separate AI output and figuring out whether it is useful adds another step to an already busy reading workflow.
+3. **Limited guidance on when to rely on AI.** Even when an AI model performs well overall, radiologists have little guidance on where it performs well or struggles across different patient groups and imaging conditions. Overall performance metrics say little about how the model has performed on exams like the one in front of them.
+
+## The solution
+
+Polare has three layers.
+
+- **Data layer.** Builds and updates a corpus of screening mammography exams, bringing together AI results, radiology findings, patient history, image acquisition details and any data parameters a user suggests.
+- **Analysis layer.** Uses this corpus to build a performance profile for each AI model, showing where it has performed well and where it has struggled across patient subgroups and imaging conditions.
+- **Communication layer.** Uses the model's performance profile to help the radiologist assess how reliable an AI finding is likely to be on the current exam. It explains which patient and imaging factors inform that assessment and how the model has performed on prior exams with those features, with examples.
+
+For example, if the AI flags an area on a screening mammogram from a patient with post-surgical scarring, Polare can tell the radiologist whether that model has historically performed less reliably on exams with similar scarring. The radiologist can use that information to decide how much weight to give the flag.
+
+In the app, that flag gets a star (bright where marks like it have held up, dim where they have not) and one plain line: "Many false architectural distortion marks after surgery." The counts behind the line open under *Why*, and *See similar cases* shows past exams where the model failed next to ones where it did not.
+
+| Challenge | What Polare does about it |
+|---|---|
+| Automation bias | The exam opens with no AI. Each mark then comes with how marks like it have held up at this site, before the radiologist leans on it. |
+| Radiologist burnout | One short line per mark, with the numbers out of the way until asked for. Low-yield marks step back, and a nudge appears only when a mark has a strong record. |
+| Limited guidance on when to rely on AI | A performance profile per model across patient subgroups and imaging conditions, the factors that apply to the exam on screen, counts by breast density and example cases. |
 
 ## Quick start
 
@@ -20,37 +44,38 @@ make app        # http://localhost:8501
 
 The app runs fully offline. For LLM-written wording, set `LLM_PROVIDER` (`anthropic` or `openai`) plus that provider's API key and model in `.env`. The LLM only rewords: trust levels always come from the rules.
 
-## Three layers
+## Where each layer lives in the code
 
 ```
-DATA LAYER    src/polare/data/
-  what a site already has       exams · AI inference log · free-text reports · pathology · ICD-10 / CPT codes
-  the data model                parameter registry (core fields + parameters you add from codes or report phrases)
-  real images (optional)        vindr.py · standin.py: a local VinDr-Mammo sample standing in for the drawings
+DATA LAYER            builds and updates the corpus
+  src/polare/data/              what a site already has: exams · AI inference log · free-text reports ·
+                                pathology · ICD-10 / CPT codes
+                                parameter registry: core fields + parameters a user adds from codes or report phrases
+                                vindr.py · standin.py: an optional local VinDr-Mammo sample standing in for the drawings
+  agent/curation.py             report text -> structured report · pathology -> 12-month outcome · marks labeled
 
-AGENT LAYER   src/polare/agent/
-  curate    curation.py         report text -> structured report · pathology -> 12-month outcome · marks labeled
-  analyze   evaluation.py       subgroup evaluation of every model against outcomes
-            profile.py          per-model reliability profile: strengths, weaknesses, version changes
-            knowledge.py        published evidence = starting profile for a model with little local data
-  assist    assist.py           per mark: how reliable have similar marks been here (rules decide)
-            wording.py          one plain line per message, with the counts behind "Why"
-            similar.py          the past cases behind a line: where the model failed and where it did not
-            agent.py + llm.py   optional LLM rewording (Claude or OpenAI)
+ANALYSIS LAYER        builds each model's performance profile
+  agent/evaluation.py           subgroup evaluation of every model against outcomes
+  agent/profile.py              strengths, weaknesses and version changes of each model
+  agent/knowledge.py            published evidence = starting profile for a model with little local data
 
-UI LAYER      app/
-  Reading room · Model profiles · Data curation · Parameters · Evidence
+COMMUNICATION LAYER   tells the radiologist how far to rely on a finding
+  agent/assist.py               per mark: how reliable have similar marks been here (rules decide)
+  agent/wording.py              one plain line per message, with the counts behind "Why"
+  agent/similar.py              example cases behind a line: where the model failed and where it did not
+  agent/agent.py + llm.py       optional LLM rewording (Claude or OpenAI)
+  app/                          Reading room · Model profiles · Data curation · Parameters · Evidence
 ```
 
-`src/polare/contracts.py` defines every object that crosses a layer boundary. `src/polare/pipeline.py` runs the whole chain; `make pipeline` prints the result.
+The folders group the same work as data (`src/polare/data/`), agent (`src/polare/agent/`) and UI (`app/`), and `AGENTS.md` and `docs/architecture.md` use those folder names. `src/polare/contracts.py` defines every object that crosses a boundary. `src/polare/pipeline.py` runs the whole chain; `make pipeline` prints the result.
 
 ## How it works
 
-1. **Log.** When an exam is run, each model's output is stored: exam score, marked regions, and the finding type if the model names one. Nothing is judged yet.
-2. **Curate.** When the report is signed, the agent structures it: density, history, implants, post-surgical change, findings, BI-RADS as written. Pathology reports are linked to the screening exam they follow. After 12 months the exam has an outcome and every stored mark is labeled as on a cancer or not. Truth is pathology, not the read.
-3. **Analyze.** A script compares every subgroup with everything else for three measures: share of marks on a cancer, share of cancers marked, and false marks per exam. A difference is reported only if it survives false-discovery control at 1% and is large enough to matter. The result is a reliability profile per model.
-4. **Assist.** For a new exam, each mark is compared with past marks like it: same model, score band, finding type, whether the other model flagged the same area, and any exam context the analysis found to matter. Context for an unread exam (density, history) comes from the patient's previous report. The radiologist first sees one line of under 10 words with no statistics, for example "Many false hot spots with implants." The counts open under *Why*, including the count at this exam's breast density. *See similar cases* opens the past exams behind the line in two piles, where the model failed and where it did not, with the counts for each breast density.
-5. **Start from the literature.** A model with little local history starts from published evidence. Each published finding is then labeled confirmed, contradicted, not seen, or not yet testable as local outcomes arrive.
+1. **Log** (data layer). When an exam is run, each model's output is stored: exam score, marked regions, and the finding type if the model names one. Nothing is judged yet.
+2. **Curate** (data layer). When the report is signed, the agent structures it: density, history, implants, post-surgical change, findings, BI-RADS as written. Pathology reports are linked to the screening exam they follow. After 12 months the exam has an outcome and every stored mark is labeled as on a cancer or not. Truth is pathology, not the read.
+3. **Analyze** (analysis layer). A script compares every subgroup with everything else for three measures: share of marks on a cancer, share of cancers marked, and false marks per exam. A difference is reported only if it survives false-discovery control at 1% and is large enough to matter. The result is a reliability profile per model.
+4. **Assist** (communication layer). For a new exam, each mark is compared with past marks like it: same model, score band, finding type, whether the other model flagged the same area, and any exam context the analysis found to matter. Context for an unread exam (density, history) comes from the patient's previous report. The radiologist first sees one line of under 10 words with no statistics, for example "Many false hot spots with implants." The counts open under *Why*, including the count at this exam's breast density. *See similar cases* opens the past exams behind the line in two piles, where the model failed and where it did not, with the counts for each breast density.
+5. **Start from the literature** (analysis layer). A model with little local history starts from published evidence. Each published finding is then labeled confirmed, contradicted, not seen, or not yet testable as local outcomes arrive.
 
 Only exams whose 12-month follow-up has closed are ever used. More detail, including what can be used for a model that gives no finding type, is in [docs/architecture.md](docs/architecture.md).
 
