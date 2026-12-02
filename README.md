@@ -26,6 +26,7 @@ The app runs fully offline. For LLM-written wording, set `LLM_PROVIDER` (`anthro
 DATA LAYER    src/polare/data/
   what a site already has       exams · AI inference log · free-text reports · pathology · ICD-10 / CPT codes
   the data model                parameter registry (core fields + parameters you add from codes or report phrases)
+  real images (optional)        vindr.py · standin.py: a local VinDr-Mammo sample standing in for the drawings
 
 AGENT LAYER   src/polare/agent/
   curate    curation.py         report text -> structured report · pathology -> 12-month outcome · marks labeled
@@ -33,6 +34,8 @@ AGENT LAYER   src/polare/agent/
             profile.py          per-model reliability profile: strengths, weaknesses, version changes
             knowledge.py        published evidence = starting profile for a model with little local data
   assist    assist.py           per mark: how reliable have similar marks been here (rules decide)
+            wording.py          one plain line per message, with the counts behind "Why"
+            similar.py          the past cases behind a line: where the model failed and where it did not
             agent.py + llm.py   optional LLM rewording (Claude or OpenAI)
 
 UI LAYER      app/
@@ -115,6 +118,18 @@ No sample? `make app-phantom` opens the same paired pages on an invented sample 
 - **What it claims.** The image is a stand-in and says so ("VINDR-MAMMO IMAGE · SYNTHETIC RECORD"). The report, the AI marks and the outcome are synthetic and belong to no person in the sample; every mark is labeled simulated. The dataset's annotations are used to pair and to place, never as an outcome. Every count still comes from the synthetic history.
 - **Past cases.** The similar-cases gallery shows each past exam on one real view that stands in for it: a view with a readers' box of the same type for the first cancer of a type, a view with no box otherwise, and no picture twice in one gallery.
 - **Where it runs.** The app answers this machine only and shows real images only to a browser on it. `POLARE_IMAGES=synthetic` keeps the drawings, for a screenshot, a recording or a shared screen. Without the sample the app is unchanged: drawings, the full worklist and the demo path above.
+
+### Demo path on real images
+
+With the 12-exam sample this was built on, the sidebar lists 10 exams with 25 AI marks: Polare rates 15 low yield, 2 mixed and 8 worth a close look. Five guided cases are offered. The lines and counts are the ones in the demo path above, because every count still comes from the synthetic history. Another sample gives another list.
+
+1. **Both models agree on a finding.** The record's cancer is shown on an exam where the dataset's readers boxed a finding of that type. Polare nudges: "Both models flag the same spot here." Click *Show AI outputs*: all three marks sit on the readers' box ("Both models flag this spot, with a high score.", 23 of 27).
+2. **Many marks, all low yield.** Four marks on an image with no boxed finding, all stepping back: "Many false hot spots on scanner 3." (2 of 363).
+3. **One model marks, the other is silent.** "Many false calcification marks in dense breasts." (4 of 113), with the exam note "Model B often misses calcifications."
+4. **A scar that draws marks.** Three low-yield marks, one of them "Many false architectural distortion marks after surgery." (0 of 25). The image shows no scar: it is a stand-in for the record.
+5. **A cancer one model did not mark.** The honest limit, on a real finding: Model A made no mark, and Model B's only hot spot sits on the readers' box yet reads "Mid score, and Model A marked nothing here." (6 of 972), low yield. Turn on *Reveal 12-month outcome* to show the record's cancer on that box.
+
+*See similar cases* under any card shows the past exams on stand-in views as well. The implants case is not offered, because no sample image shows implants.
 
 ## The VinDr-Mammo sample on its own (optional)
 
