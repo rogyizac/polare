@@ -14,6 +14,7 @@ import state
 import theme
 from polare.agent.similar import MARKS
 from polare.contracts import CaseExample, SimilarCases
+from polare.data import standin
 from polare.data.models import get_model
 
 ALL = "All"
@@ -45,23 +46,25 @@ def _tiles(everything: SimilarCases, choice: str, exam_density: str | None) -> N
     theme.stats(items, on=names.index(choice) if choice in names else None)
 
 
-def _caption(ex: CaseExample) -> str:
-    return (f'<div class="pl-cap"><b>{theme.esc(ex.caption)}</b><br>{theme.esc(ex.outcome)}<br>'
+def _caption(ex: CaseExample, real: bool = False) -> str:
+    """`real` = the picture is a stand-in, so the caption says its mark is simulated."""
+    tag = " · simulated" if real and ex.marks else ""
+    return (f'<div class="pl-cap"><b>{theme.esc(ex.caption)}{tag}</b><br>{theme.esc(ex.outcome)}<br>'
             f'<span class="pl-mono">{theme.esc(ex.exam_id)}</span> · {ex.exam_date:%b %Y} · age {ex.age} · '
             f'density {theme.esc(ex.density)}</div>')
 
 
-def _pile(column, title: str, total: int, examples: list[CaseExample], model_id: str) -> None:
+def _pile(column, title: str, total: int, examples: list[CaseExample], pictures: list[bytes], real: bool) -> None:
     with column:
         theme.heading(f"{title} ({total:,})")
         if not examples:
             st.html(theme.card("No past case in this pile.", "note"))
             return
         grid = st.columns(PER_ROW)
-        for i, ex in enumerate(examples):
+        for i, (ex, picture) in enumerate(zip(examples, pictures)):
             with grid[i % PER_ROW]:
-                st.image(state.thumb(ex, model_id), width="stretch")
-                st.html(_caption(ex))
+                st.image(picture, width="stretch")
+                st.html(_caption(ex, real))
         if total > len(examples):
             st.html(f'<div class="pl-muted">The {len(examples)} most recent are shown, one per exam.</div>')
 
@@ -81,12 +84,15 @@ def _dialog(model_id: str, kind: str, group: dict, line: str, key: str, exam_den
 
     where = "" if choice == ALL else f" at density {choice}"
     st.html(f'<div class="pl-sub" style="margin:10px 0 0">{theme.esc(cases.summary)}{where}.</div>')
-    color = theme.MODEL_COLORS[model_id]
-    mark = (theme.chip(f"{spec.label} mark", ring=color) if spec.reports_finding_type
-            else theme.chip(f"{spec.label} hot spot (Grad-CAM)", dot=color))
-    st.html(theme.row(mark, theme.chip("Cancer area reported by pathology (approximate)",
-                                       ring=theme.STATUS["critical"])))
+    real = state.paired()   # each past case is shown on a real view that stands in for it
+    color, tag = theme.MODEL_COLORS[model_id], ", simulated" if real else ""
+    mark = (theme.chip(f"{spec.label} mark{tag}", ring=color) if spec.reports_finding_type
+            else theme.chip(f"{spec.label} hot spot (Grad-CAM{tag})", dot=color))
+    area = "Cancer of the synthetic record, placed on the image" if real else \
+        "Cancer area reported by pathology (approximate)"
+    st.html(theme.row(mark, theme.chip(area, ring=theme.STATUS["critical"])))
+    pictures = state.thumbs(cases.failed + cases.held, model_id)   # one gallery: no picture twice if avoidable
     left, right = st.columns(2)
-    _pile(left, cases.failed_label, cases.n_failed, cases.failed, model_id)
-    _pile(right, cases.held_label, cases.n_held, cases.held, model_id)
-    theme.footer()
+    _pile(left, cases.failed_label, cases.n_failed, cases.failed, pictures[:len(cases.failed)], real)
+    _pile(right, cases.held_label, cases.n_held, cases.held, pictures[len(cases.failed):], real)
+    theme.footer(standin.FOOTER if real else None)

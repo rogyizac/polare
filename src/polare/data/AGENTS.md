@@ -26,6 +26,15 @@ The data layer: what a site already has, and the data model. Also owns `../contr
   Keep the word "simulated" on everything that comes out of it, and never simulate an outcome for a real exam.
 - `vindr_reports.py`: the deterministic report generator for that sample. One report per exam, written only
   from the annotations, every one starting with `REPORT_LABEL`.
+- `standin.py`: one dataset. `pair()` gives each sample exam the unread synthetic record that fits what its
+  readers recorded (same density; a boxed finding only gets a record whose outcome is a cancer of that type on
+  that side; a "no cancer" record never gets a boxed finding; guided stories first). `Placement` moves a mark
+  or the outcome marker from the drawing onto the real view: onto the readers' box when it sits on the record's
+  cancer, otherwise to the same relative place, always inside the skin line. `summary()` prints counts only.
+  `StandIns.lend()` gives each past-case example of one gallery a single real view (the readers' box for the
+  first cancer of a type, a view with no box otherwise, no picture twice while another is free); a lent view
+  is cleared outside the breast (`clean`) because it may serve an example of the other side.
+  The sample exam contributes pixels and a place, never a number.
 
 When editing
 - Keep it deterministic for a given `--seed`; the README demo path depends on the default seed.

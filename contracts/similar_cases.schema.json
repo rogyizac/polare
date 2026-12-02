@@ -123,6 +123,19 @@
           "default": null,
           "title": "Cancer Y"
         },
+        "cancer_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Finding type of the cancer in this breast, if any",
+          "title": "Cancer Type"
+        },
         "failed": {
           "description": "True = the model failed here: a mark off a cancer, or a cancer with no mark",
           "title": "Failed",
@@ -308,5 +321,5 @@
   ],
   "title": "SimilarCases",
   "type": "object",
-  "$comment": "Generated from src/polare/contracts.py (v0.2.2). Do not edit by hand."
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
 }

@@ -88,6 +88,16 @@ The LLM (`agent/agent.py`) may reword the summary and write the sentence shown u
 
 `knowledge/evidence.json` holds verified publications. Some carry `priors`: a published strength or weakness for a class of model, mapped onto a parameter. A new model starts with the priors for its class. The profile then labels each one against local results: confirmed, contradicted, not seen so far, or not yet testable (too little data, or the subgroup is not in the data model yet). `search_pubmed` fetches candidate papers for a person to review; nothing is added automatically.
 
+## One dataset: real images for synthetic records
+
+The synthetic cohort has the record the concept needs but drawn pictures; the local VinDr-Mammo sample has real mammograms but no outcome and no model output. `data/standin.py` joins them on one machine. `pair()` gives each sample exam one unread synthetic record: the same density when such a record exists, a record whose 12-month outcome is a cancer of the same type and side when the readers boxed a finding, a record with no cancer when they boxed nothing, and the guided stories first. A sample exam that no record fits stays out, so the reading list is at most as long as the sample.
+
+The record's marks live in the drawing's geometry. `Placement` moves a point onto the real view: a point on the record's cancer goes onto the readers' box of that type, and any other point keeps its relative height in the breast and its depth between the chest wall and the skin. A mark is shrunk, or stepped toward the middle, until it fits inside the skin line. The answer key's marker for the demo reveal moves the same way.
+
+Past cases in the similar-cases gallery are synthetic exams too, and far more numerous than the sample. `StandIns.lend` gives each example of one gallery a single real view: the first cancer of a type gets a view with a readers' box of that type, every other example a view with no box, and no picture is used twice while another is free. A view may serve an example of the other side, so it is first cleared of everything outside the breast.
+
+The pairing is a display choice made by the demo helper, which may look at the answer key. It changes no number: the ledger, the profiles, the trust levels and the similar cases are computed from the synthetic cohort exactly as without the sample, and the paired sample exam contributes pixels and a place only. The image carries a label saying it is a stand-in, and the app shows it only to a browser on the same machine.
+
 ## Working with a model that gives no finding type
 
 An exam-level classifier with a Grad-CAM map gives a score and a coarse region, nothing else. Polare can still use:

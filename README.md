@@ -90,12 +90,35 @@ The worklist has 201 unread exams with 215 AI marks. Polare rates 171 of them lo
 
 - Everything in this repo is synthetic. `make data` writes a small cohort to `data/` (gitignored): 6,000 patients, about 22,000 exams, free-text reports, pathology reports and code history. Cancer prevalence is enriched to about 2% so subgroups are usable.
 - Images are procedural drawings, labeled as synthetic in the viewer. Simulated marks always fall inside breast tissue.
-- Optional real images: a local VinDr-Mammo sample, see below. It has no outcomes, so it never feeds the ledger.
+- Optional real images: a local VinDr-Mammo sample, see below. When it is on the machine, the reading list shows its images with synthetic records. It has no outcomes, so it never feeds the ledger.
 - Planned image and outcome source: the [EMBED dataset](https://pubmed.ncbi.nlm.nih.gov/36721407/). Real data stays under `real_data/` (gitignored) and never enters git. See [docs/architecture.md](docs/architecture.md#connecting-real-data-and-real-models).
 
-## Local VinDr-Mammo sample (optional)
+## One dataset with real images (optional, one machine only)
 
-The Reading room and Data curation pages can also show a small local sample of [VinDr-Mammo v1.0.0](https://physionet.org/content/vindr-mammo/1.0.0/): real four-view mammograms with the reference boxes drawn by the dataset's readers and one synthetic report per exam, written only from those annotations and labeled "Synthetic report derived from VinDr-Mammo annotations".
+With a small local sample of [VinDr-Mammo v1.0.0](https://physionet.org/content/vindr-mammo/1.0.0/) on the machine, the reading list becomes one exam per sample exam: its real four views, shown with the unread synthetic record that fits what the dataset's readers recorded.
+
+```bash
+make app VINDR_ROOT=/path/to/vindr-mammo   # one dataset: synthetic records on that sample's images
+```
+
+Setting it up:
+
+1. Get your own access to VinDr-Mammo on PhysioNet and download a small sample yourself (the app was built on 12 exams). The files cannot be shared, so nobody can hand you theirs.
+2. Lay the folder out as `breast-level_annotations.csv`, `finding_annotations.csv`, `metadata.csv` and `images/<study>/<image>.dicom`, with only the rows of the exams you downloaded in the three tables. Keep it outside git: `real_data/` is ignored.
+3. Run `make setup` (it installs `pydicom`), then `make vindr-check VINDR_ROOT=/path/to/vindr-mammo`. It writes the synthetic reports that the sample's own pages use and validates the folder, printing counts only. It expects 12 exams; for another size run `python -m polare.data.vindr check /path/to/vindr-mammo --expect N`.
+4. Run `make app VINDR_ROOT=/path/to/vindr-mammo`.
+
+No sample? `make app-phantom` opens the same paired pages on an invented sample of drawn shapes, on port 8502. It is safe to look at and to screenshot, and it is what reviewers and coding agents use to check the look.
+
+- **Pairing.** The record has the recorded density whenever one exists. A sample exam with a boxed finding gets a record whose 12-month outcome is a cancer of that type on that side; a sample exam with no box gets a record with no cancer. Records that tell a guided story come first. A sample exam that no record fits is left out, and no sample image shows implants, so that guided case is not offered.
+- **Placement.** The record's marks and the outcome marker were made for a drawing. They are moved onto the real view: onto the readers' box when they sit on the record's cancer, otherwise to the same relative place, always inside the breast.
+- **What it claims.** The image is a stand-in and says so ("VINDR-MAMMO IMAGE · SYNTHETIC RECORD"). The report, the AI marks and the outcome are synthetic and belong to no person in the sample; every mark is labeled simulated. The dataset's annotations are used to pair and to place, never as an outcome. Every count still comes from the synthetic history.
+- **Past cases.** The similar-cases gallery shows each past exam on one real view that stands in for it: a view with a readers' box of the same type for the first cancer of a type, a view with no box otherwise, and no picture twice in one gallery.
+- **Where it runs.** The app answers this machine only and shows real images only to a browser on it. `POLARE_IMAGES=synthetic` keeps the drawings, for a screenshot, a recording or a shared screen. Without the sample the app is unchanged: drawings, the full worklist and the demo path above.
+
+## The VinDr-Mammo sample on its own (optional)
+
+The Reading room and Data curation pages can also show the same small local sample of [VinDr-Mammo v1.0.0](https://physionet.org/content/vindr-mammo/1.0.0/): real four-view mammograms with the reference boxes drawn by the dataset's readers and one synthetic report per exam, written only from those annotations and labeled "Synthetic report derived from VinDr-Mammo annotations".
 
 The dataset is under a restricted data license, so the sample is not in this repo. It stays on one machine, outside git, and is used in rules mode only: no row, identifier, image or report text goes into a prompt, a log, a screenshot or any external service. Exams are shown under an alias ("VinDr 01"). The synthetic cohort stays the default and is the shareable build.
 
@@ -104,7 +127,7 @@ make vindr-check VINDR_ROOT=/path/to/vindr-mammo   # regenerate the reports, val
 make app-vindr   VINDR_ROOT=/path/to/vindr-mammo   # open the app on the sample
 ```
 
-Without `VINDR_ROOT` the folder is `real_data/vindr-mammo` (gitignored). The app offers the switch under *Settings → Data source* whenever that folder is complete; `POLARE_VINDR_ROOT` and `POLARE_DATA_SOURCE` in `.env` do the same as the make variables.
+Without `VINDR_ROOT` the folder is `real_data/vindr-mammo` (gitignored). `POLARE_VINDR_ROOT` in `.env` does the same as the make variable, and `POLARE_DATA_SOURCE=vindr` opens this mode. There is no switch inside the app.
 
 VinDr-Mammo has no pathology, no later exams and no model output. In this mode follow-up, pathology and model performance are shown as unavailable, and a recorded BI-RADS category or a reference box is never read as an outcome, sensitivity or predictive value. Model profiles, similar past cases and the 12-month ledger keep coming from the synthetic cohort.
 

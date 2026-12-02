@@ -14,11 +14,16 @@ Do this before anything else, then read the `AGENTS.md` in the module you are ab
 1. The Makefile calls `python` and `pip` directly, and the project needs Python 3.10+. macOS ships
    only `python3` (3.9), so create and activate a virtualenv first:
    `python3.12 -m venv .venv && source .venv/bin/activate` (any 3.10+ interpreter works; `.venv/` is gitignored).
-2. `make setup`, then `make demo-check`. Expect `87 passed` and `demo-check OK`. `data/` is generated
+2. `make setup`, then `make demo-check`. Expect `102 passed` and `demo-check OK`. `data/` is generated
    locally and gitignored, so a fresh clone has no data until this runs.
 3. No API key is needed. Without one the app runs in rules-only mode, which is the demo default.
    Never read or print `.env`.
 4. Create your branch (see Git workflow) before the first edit.
+5. Real images are optional and local. The app works without them (drawings, the full worklist). If the
+   person you work with has a local VinDr-Mammo sample, `make app VINDR_ROOT=...` puts its images on the
+   reading list (README, "One dataset with real images"). You never look at those pages: no screenshot,
+   no page read, no printed row. To see how the paired pages look, run `make app-phantom`, which serves
+   the same pages on an invented sample of drawn shapes.
 
 `README.md` has the product description and the demo path (seed 7, today = 2026-12-01). Its numbers
 depend on the simulator seed and defaults: if you change the simulator or the thresholds, re-run
@@ -42,6 +47,13 @@ Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe change
 - Done (December 2): simulated AI marks on the VinDr-Mammo images (`data/vindr_marks.py`) and the Polare
   check on them (`overlay.py`), under their own toggles. The marks are labeled simulated everywhere, every
   line and count comes from the synthetic cohort's history, and the marks never enter the ledger.
+- Done (December 2): one dataset (`data/standin.py`). When the local sample is on this machine, the reading
+  list is one exam per sample exam: its real four views, shown with the unread synthetic record that fits
+  what its readers recorded (density; a boxed finding gets a record whose outcome is a cancer of that type
+  on that side). Marks and the outcome marker are moved onto the real breast. Past cases in the
+  similar-cases gallery borrow one real view each, with no picture twice in a gallery. The data-source switch is
+  gone; the sample's own pages open only with `POLARE_DATA_SOURCE=vindr` (`make app-vindr`). Without the
+  sample, or with `POLARE_IMAGES=synthetic`, the app shows the drawings and the full worklist as before.
 - Models are placeholders (`model_a` commercial detector, `model_b` open-source classifier with
   Grad-CAM). No real model output is connected.
 - Data is synthetic. EMBED is the planned source for images and outcomes; no adapter exists yet.
@@ -71,13 +83,21 @@ Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe change
 - **Synthetic images are labeled** as synthetic in the viewer, and simulated marks stay inside breast tissue.
 - **The VinDr-Mammo sample stays on one machine.** Restricted license: no row, identifier, image, report
   text or derivative in git, in a log, in a screenshot, in a prompt or in any external service. Rules mode
-  only. Test against invented fixtures (`tests/test_vindr.py`); on the real sample run `make vindr-check`,
-  which prints counts only. Never open or print a case. Never turn a recorded BI-RADS category or a
-  reference box into an outcome, a sensitivity or a predictive value.
+  only. The app shows its images only to a browser on this machine (`standin.local`), and `make app`
+  answers this machine only. Test against invented fixtures (`tests/test_vindr.py`,
+  `tests/test_standin.py`); on the real sample run `make vindr-check`, which prints counts only. Never
+  open or print a case, and never look at a page that shows one: check the look on an invented sample.
+  Never turn a recorded BI-RADS category or a reference box into an outcome, a sensitivity or a
+  predictive value.
+- **A real image may stand in for a synthetic record, and only with the label that says so on the image**
+  (`data/standin.py`). The record, its marks and its outcome are synthetic and belong to no person in the
+  sample. The sample's annotations are used to pair and to place, nothing else: a paired exam adds nothing
+  to the ledger, a profile or a count. In the sample's own pages (`POLARE_DATA_SOURCE=vindr`) no outcome is
+  shown at all.
 - **Simulated marks on real images are labeled simulated** on the image, in the legend and on every card,
-  and stay apart from the dataset's reference boxes (circles against dotted squares, model colors against
-  violet). A simulated mark on a reader's box is not a hit and is never counted. No simulated outcome is
-  ever attached to a real exam.
+  stay inside the breast, and stay apart from the dataset's reference boxes (circles against dotted
+  squares, model colors against violet). A simulated mark on a reader's box is not a hit and is never
+  counted.
 
 ## Architecture
 Three layers. Each talks only to the one below it, through `src/polare/contracts.py`.
@@ -87,6 +107,7 @@ DATA LAYER    src/polare/data/
   models.py (ModelSpec registry)   parameters.py (parameter registry)   geometry.py   images.py
   vindr.py + vindr_reports.py      optional local VinDr-Mammo sample: images, reference boxes, synthetic reports
   vindr_marks.py                   simulated AI marks for that sample (demonstration only, never stored)
+  standin.py                       one dataset: which sample exam stands in for which record, and where marks go
         |
 AGENT LAYER   src/polare/agent/
   curation.py    report text -> StructuredReport; pathology -> Outcome; marks labeled   => Ledger
@@ -137,8 +158,12 @@ Codex: `$demo-check` or `/skills`. If your tool can't load skills, open the SKIL
 - `make kb` — regenerate `docs/knowledge-base.md` after editing `knowledge/evidence.json`
 - `make app` — launch UI at http://localhost:8501
 - `make demo-check` — must pass before merging to `main`
+- `make app VINDR_ROOT=...` — the same app with that local VinDr-Mammo sample's images on the reading list
+  (`POLARE_IMAGES=synthetic` keeps the drawings, for a screenshot or a shared screen)
 - `make vindr-check VINDR_ROOT=...` — regenerate the synthetic reports of the local VinDr-Mammo sample and
-  validate it (counts only); `make app-vindr VINDR_ROOT=...` opens the app on it
+  validate it (counts only); `make app-vindr VINDR_ROOT=...` opens the sample on its own
+- `make app-phantom` — the one-dataset app on an invented sample (`data/phantom-sample`, port 8502): the
+  only way an agent looks at the paired pages
 
 ## Git workflow
 - Branch per person/feature: `rohan/simulator-mimics`, `t3/agent-prompt`. Never commit straight to `main`.

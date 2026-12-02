@@ -73,7 +73,8 @@ def _mark_example(ev: Evaluator, row, exam: pd.Series) -> CaseExample:
     return CaseExample(
         exam_id=row.exam_id, exam_date=row.exam_date.date(), age=int(exam["age"]), density=str(exam["density"]),
         laterality=row.laterality, view=row.view, marks=[_as_mark(row)], hits=[row.mark_id] if row.hit else [],
-        cancer_x=x, cancer_y=y, failed=not row.hit, caption=f"{what}, score {row.score:.0f}",
+        cancer_x=x, cancer_y=y, cancer_type=exam["ca_type"] if x is not None and isinstance(exam["ca_type"], str) else None,
+        failed=not row.hit, caption=f"{what}, score {row.score:.0f}",
         outcome=_outcome(exam, away=not row.hit))
 
 
@@ -96,6 +97,7 @@ def _cancer_example(ev: Evaluator, row, exam: pd.Series) -> CaseExample:
         exam_id=row.exam_id, exam_date=row.exam_date.date(), age=int(exam["age"]), density=str(exam["density"]),
         laterality=side, view=view, marks=[_as_mark(m) for m in shown.itertuples()],
         hits=list(shown.loc[shown.hit, "mark_id"]), cancer_x=x, cancer_y=y, failed=not row.found,
+        cancer_type=row.finding_type if x is not None and isinstance(row.finding_type, str) else None,
         caption=f"{kind}{where}{mode}",
         outcome=f"{name} marked it" if row.found else f"No mark from {name} on it")
 

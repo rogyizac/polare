@@ -20,7 +20,7 @@ from typing import Optional, Union
 
 from pydantic import BaseModel, Field
 
-CONTRACT_VERSION = "0.2.2"
+CONTRACT_VERSION = "0.2.3"
 
 
 # ---------------------------------------------------------------- enums
@@ -396,6 +396,7 @@ class CaseExample(BaseModel):
     cancer_x: Optional[float] = Field(default=None, description="Approximate cancer site on this view, from the "
                                                                 "pathology location; None when this breast had none")
     cancer_y: Optional[float] = None
+    cancer_type: Optional[str] = Field(default=None, description="Finding type of the cancer in this breast, if any")
     failed: bool = Field(description="True = the model failed here: a mark off a cancer, or a cancer with no mark")
     caption: str
     outcome: str = Field(description="What happened in the 12 months after this exam (recorded, never predicted)")

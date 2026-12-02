@@ -87,6 +87,21 @@ STUDIES = [   # density, age, photometric, {(side, view): label}, recorded BI-RA
 ]
 
 
+def _no_finding(density: str, age: str) -> dict:
+    return {"density": density, "age": age, "photometric": "MONOCHROME2", "findings": {}, "birads": {"R": 1, "L": 1}}
+
+
+PHANTOM = [   # a wider invented sample for `make phantom`: enough exams to see the paired reading list
+    _no_finding("B", "048Y"),
+    {"density": "C", "age": "052Y", "photometric": "MONOCHROME1",
+     "findings": {("R", "CC"): "Mass", ("R", "MLO"): "Mass"}, "birads": {"R": 4, "L": 1}},
+    {"density": "C", "age": "061Y", "photometric": "MONOCHROME2",
+     "findings": {("L", "CC"): "Architectural Distortion", ("L", "MLO"): "Architectural Distortion"},
+     "birads": {"R": 1, "L": 4}},
+    _no_finding("C", "057Y"), _no_finding("C", "066Y"), _no_finding("A", "070Y"), _no_finding("D", "059Y"),
+]
+
+
 def build_sample(root: Path, studies=STUDIES) -> Path:
     """Write a sample folder in the published VinDr-Mammo layout, then its synthetic reports."""
     breast, finding, meta = [], [], []
@@ -379,12 +394,14 @@ def test_reference_boxes_are_squares_in_their_own_color():
 
 
 @needs_cohort
-def test_synthetic_mode_stays_the_default_when_a_sample_is_configured(sample_root, monkeypatch):
+def test_the_sample_on_its_own_needs_the_explicit_switch(sample_root, monkeypatch):
+    """With a sample configured the app is one dataset (tests/test_standin.py): the sample's own pages,
+    with its derived reports, open only with POLARE_DATA_SOURCE=vindr."""
     monkeypatch.setenv(vindr.ENV_ROOT, str(sample_root))
     monkeypatch.delenv("POLARE_DATA_SOURCE", raising=False)
     at = AppTest.from_file(APP, default_timeout=180).run()
     assert not at.exception, at.exception
-    assert next(r for r in at.radio if r.label == "Data source").value == "synthetic"
+    assert not any(r.label == "Data source" for r in at.radio)
     assert any(t.label == "AI outputs" for t in at.toggle) and vindr.REPORT_LABEL not in _html(at)
 
 
@@ -400,9 +417,8 @@ def test_no_switch_is_offered_without_a_sample(tmp_path, monkeypatch):
 @needs_cohort
 def test_reading_room_shows_the_sample_with_its_report_and_what_is_unavailable(sample_root, sample, monkeypatch):
     monkeypatch.setenv(vindr.ENV_ROOT, str(sample_root))
-    monkeypatch.delenv("POLARE_DATA_SOURCE", raising=False)
+    monkeypatch.setenv("POLARE_DATA_SOURCE", "vindr")
     at = AppTest.from_file(APP, default_timeout=180).run()
-    next(r for r in at.radio if r.label == "Data source").set_value("vindr").run()
     assert not at.exception, at.exception
     page = _html(at)
     assert page.count(vindr.REPORT_LABEL) >= 2                       # the chip, and the first line of the text

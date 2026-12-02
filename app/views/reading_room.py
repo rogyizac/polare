@@ -6,6 +6,10 @@ up in this context, dim where they have not. Each star carries one plain line (o
 and on the mark's card); the counts behind it open under "Why", and "See similar cases"
 opens the past exams those counts come from. If the AI is hidden but a mark is in a
 setting where the model has been highly reliable, a quiet nudge suggests opening it.
+
+One dataset: when the local VinDr-Mammo sample is on this machine, each exam on the reading
+list shows a real image that stands in for its synthetic record (data/standin.py). The image
+says so, the marks are labeled simulated, and they are moved to sit inside the real breast.
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ import state
 import theme
 import viewer
 from polare.agent.similar import CANCERS, MARKS
+from polare.data import standin
 from polare.data.models import get_model, label
 from views import vindr_sample
 
@@ -76,6 +81,8 @@ def _context_strip(p, exam_id: str) -> None:
     for prm in p.ledger.parameters:   # custom parameters that apply to this patient
         if not prm.builtin and ctx.attributes.get(prm.key) == "yes":
             chips.append(theme.chip(prm.label, title=f"Source: {ctx.provenance.get(prm.key, '')}"))
+    if state.real_image(exam_id):
+        chips.append(theme.chip("Image", strong="VinDr-Mammo stand-in", title=standin.ABOUT))
     st.html(theme.row(*chips))
 
 
@@ -91,7 +98,8 @@ def _nudge(brief) -> None:
     right.button("Show AI outputs", width="stretch", on_click=_open_ai)
 
 
-def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool, density: str) -> None:
+def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool, density: str, real: bool = False) -> None:
+    """`real` = the image is a stand-in: every card then says its mark is simulated."""
     by_key = {(c.model_id, c.mark_id): c for c in brief.cards}
     order = [(c.model_id, c.mark_id) for c in brief.cards]
     rows = sorted(marks.itertuples(), key=lambda m: order.index((m.model_id, m.mark_id)))
@@ -102,7 +110,8 @@ def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool, density: str) 
         kind = "Grad-CAM hot spot" if m.finding_type == "unknown" else m.finding_type.replace("_", " ").capitalize()
         head = (f'<span class="pl-dot" style="background:{color}"></span> <b>{theme.esc(label(m.model_id))}</b> '
                 f'<span class="pl-muted">{theme.esc(m.model_version)}</span> &nbsp;{theme.esc(kind)} · '
-                f'{m.laterality} {m.view} · score {m.score:.0f}')
+                f'{m.laterality} {m.view} · score {m.score:.0f}'
+                + (f' &nbsp;{theme.chip("Simulated", title=standin.MARK_NOTE)}' if real else ""))
         if not show_polare:
             st.html(theme.card(head, "note"))
             continue
@@ -112,10 +121,11 @@ def _mark_cards(p, brief, marks: pd.DataFrame, show_polare: bool, density: str) 
         with st.container(gap=None):
             st.html(theme.card(body, level))
             cases.button(card.model_id, MARKS, card.group, card.line, exam_density=density,
-                         key=f"{brief.exam_id}_{card.model_id}_{card.mark_id}")
+                         key=f"{brief.exam_id}_{card.model_id}_{card.mark_id}",
+                         note=standin.PAST_CASES_NOTE if real else "")
 
 
-def _exam_notes(brief, show_polare: bool, density: str) -> None:
+def _exam_notes(brief, show_polare: bool, density: str, real: bool = False) -> None:
     if not show_polare:
         st.html(theme.card('Turn on <b>Polare check</b> to see how each model has performed on marks like these, '
                            'at this site, against 12-month outcomes.', "note"))
@@ -130,7 +140,8 @@ def _exam_notes(brief, show_polare: bool, density: str) -> None:
         with st.container(gap=None):
             st.html(theme.card(theme.note(b.line or b.text) + theme.why(b.why), "moderate"))
             cases.button(b.model_id, CANCERS, b.group, b.line, exam_density=density,
-                         key=f"{brief.exam_id}_{b.model_id}_miss{i}")
+                         key=f"{brief.exam_id}_{b.model_id}_miss{i}",
+                         note=standin.PAST_CASES_NOTE if real else "")
 
 
 def _reveal(p, exam_id: str) -> dict | None:
@@ -141,7 +152,8 @@ def _reveal(p, exam_id: str) -> dict | None:
                 f"{truth['detection_mode'].replace('_', ' ')}.")
     else:
         text = "No cancer within 12 months."
-    st.html(theme.card(f"<b>Simulated answer key.</b> {theme.esc(text)} The pipeline never sees this.", "note"))
+    owner = " It belongs to the synthetic record, not to the person in the image." if state.real_image(exam_id) else ""
+    st.html(theme.card(f"<b>Simulated answer key.</b> {theme.esc(text)} The pipeline never sees this.{owner}", "note"))
     return truth
 
 
@@ -166,16 +178,21 @@ def render() -> None:
     show_ai = c1.toggle("AI outputs", key="show_ai")
     show_polare = c2.toggle("Polare check", key="show_polare", disabled=not show_ai,
                             help="How far each mark can be relied on, from this site's outcome history.") and show_ai
+    real = state.real_image(exam_id)   # a real image stands in for this synthetic record
     if show_ai:
-        c3.html(viewer.legend_html(show_polare))
+        c3.html(viewer.legend_html(show_polare, simulated=real))
     if not show_ai and brief.nudge:
         _nudge(brief)
 
     truth = _reveal(p, exam_id) if st.session_state.get("reveal") else None
+    if truth and real:
+        truth = {**truth, "xy": state.cancer_points(exam_id)}
     uris = {panel: state.view_uri(exam_id, *panel) for panel in state.PANELS}
     cards = {(c.model_id, c.mark_id): c for c in brief.cards}
-    st.plotly_chart(viewer.exam_figure(uris, marks, cards, show_ai, show_polare, truth), config=theme.PLOT_CONFIG,
-                    key="viewer")
+    figure = viewer.exam_figure(uris, state.on_image(exam_id, marks), cards, show_ai, show_polare, truth,
+                                image_label=standin.IMAGE_LABEL if real else "SYNTHETIC IMAGE",
+                                mark_note=standin.MARK_NOTE if real else "")
+    st.plotly_chart(figure, config=theme.PLOT_CONFIG, key="viewer")
 
     if show_ai:
         ran = p.world.ai_exams[p.world.ai_exams.exam_id == exam_id]
@@ -187,8 +204,8 @@ def render() -> None:
                 models = ", ".join(f"{get_model(m).label} {v}" for m, v in zip(ran.model_id, ran.model_version))
                 st.html(theme.card(f"No marks from {theme.esc(models)}.", "note"))
             else:
-                _mark_cards(p, brief, marks, show_polare, density)
+                _mark_cards(p, brief, marks, show_polare, density, real)
         with right:
             theme.heading("For this exam")
-            _exam_notes(brief, show_polare, density)
-    theme.footer()
+            _exam_notes(brief, show_polare, density, real)
+    theme.footer(standin.FOOTER if real else None)

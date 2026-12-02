@@ -47,7 +47,9 @@ def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: di
                 mark_note: str = "") -> go.Figure:
     """`image_label` names where the pixels come from. `reference` is a list of a dataset's own
     annotation boxes (canonical frame); they are drawn as dotted squares in their own color.
-    `mark_note` is added to every mark's hover text, for example to say that the marks are simulated."""
+    `mark_note` is added to every mark's hover text, for example to say that the marks are simulated.
+    `truth` is the demo's answer key; `truth["xy"]` (view -> point) says where to draw its cancer when
+    the image is not the drawing the answer key was made for."""
     fig = go.Figure()
     for (lat, view), x0 in OFFSETS.items():
         fig.add_layout_image(dict(source=uris[(lat, view)], xref="x", yref="y", x=x0, y=ASPECT, sizex=1,
@@ -67,8 +69,8 @@ def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: di
     if reference:   # with model marks on screen the boxes stay but their text moves to the hover: no pile-up
         _add_reference(fig, reference, labels=not show_ai)
     if truth and truth.get("cancer"):
-        for view in ("CC", "MLO"):
-            x, y = geo.site_xy(truth["site"], view)
+        placed = truth.get("xy") or {view: geo.site_xy(truth["site"], view) for view in ("CC", "MLO")}
+        for view, (x, y) in placed.items():
             X, Y = _xy(truth["laterality"], view, x, y)
             fig.add_trace(go.Scatter(x=[X], y=[Y], mode="markers", hoverinfo="text",
                                      hovertext="Cancer within 12 months (simulated answer key)",
@@ -168,10 +170,10 @@ def _rgb(hex_color: str) -> tuple[int, int, int]:
 
 
 def thumbnail(arr: np.ndarray, laterality: str, view: str, marks: list[AIMark], model_id: str,
-              cancer_xy: tuple[float, float] | None = None) -> Image.Image:
+              cancer_xy: tuple[float, float] | None = None, image_label: str = "SYNTHETIC IMAGE") -> Image.Image:
     """One view with one model's marks, for the past-case gallery. Same rules as the big viewer: a ring
     for a marked region, a soft blob for a Grad-CAM hot spot, mirrored for the right breast, labeled
-    synthetic. `cancer_xy` draws the approximate area the pathology report gives for a cancer."""
+    with where the pixels come from. `cancer_xy` draws the approximate area of the record's cancer."""
     img = Image.fromarray(arr[:, ::-1] if laterality == "R" else arr).convert("RGB")
     w, h = img.size
     draw = ImageDraw.Draw(img, "RGBA")
@@ -196,7 +198,7 @@ def thumbnail(arr: np.ndarray, laterality: str, view: str, marks: list[AIMark], 
             draw.arc([cx - rx, cy - ry, cx + rx, cy + ry], start, start + 13,
                      fill=(*_rgb(theme.STATUS["critical"]), 255), width=4)
     font = ImageFont.load_default(size=20)
-    draw.text((w / 2, h - 8), "SYNTHETIC IMAGE", fill=(*_rgb(theme.MUTED), 255), font=font, anchor="ms")
+    draw.text((w / 2, h - 8), image_label, fill=(*_rgb(theme.MUTED), 255), font=font, anchor="ms")
     draw.text((0.04 * w if laterality == "R" else 0.96 * w, 10), f"{laterality} {view}",
               fill=(*_rgb(theme.TEXT_2), 255), font=font, anchor="la" if laterality == "R" else "ra")
     return img

@@ -364,5 +364,5 @@
   ],
   "title": "ExamBrief",
   "type": "object",
-  "$comment": "Generated from src/polare/contracts.py (v0.2.2). Do not edit by hand."
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
 }

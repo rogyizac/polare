@@ -11,8 +11,16 @@ The UI layer. Streamlit, `make app` → http://localhost:8501
   up), a tile per breast density, and a density filter. `cases.button(...)` goes under any card whose object has
   a `group`.
 - `views/`: `reading_room`, `model_profiles`, `data_curation`, `parameters`, `evidence`.
-- `views/vindr_sample.py`: the same Reading room and Data curation pages for the optional local VinDr-Mammo
-  sample (Settings → Data source, offered only when the sample folder exists). Real images in the four-view
+- One dataset: when the local VinDr-Mammo sample is on this machine, `state.worklist()` is the paired reading
+  list (`data/standin.py`) and the Reading room shows real images for synthetic records. Get pixels from
+  `state.view_uri()`, marks from `state.on_image()` and the reveal marker from `state.cancer_points()`: never
+  draw a ledger coordinate on a real view. The image label is `standin.IMAGE_LABEL`, the footer
+  `standin.FOOTER`, every card carries the "Simulated" chip, and the LLM toggle is off. The similar-cases
+  gallery gets its pictures from `state.thumbs(examples, model_id)` for the whole gallery at once, so the
+  examples are spread over the sample's views. Real images go only to a browser on this machine
+  (`state.local_client()`).
+- `views/vindr_sample.py`: the same Reading room and Data curation pages for the VinDr-Mammo sample on its
+  own (only with `POLARE_DATA_SOURCE=vindr`; there is no switch in the app). Real images in the four-view
   layout, the dataset's reference boxes under their own toggle, the labeled synthetic report, and cards that
   say follow-up, pathology and model performance are unavailable. The other pages show a one-line banner.
   "Simulated AI outputs" draws simulated marks and "Polare check" reads them from the synthetic cohort's
@@ -53,3 +61,5 @@ Rules
   `vindr.IMAGE_LABEL`, the footer `vindr.FOOTER`. Do not take screenshots of this mode for a pull request or
   a slide.
 - After a UI change: `make test` (tests/test_app.py renders every page) and look at the page in a browser.
+  For the paired pages that means `make app-phantom` (invented images, port 8502). Do not open, screenshot or
+  read a page served from the real sample; check it with counts instead (`standin.summary`).

@@ -76,7 +76,8 @@ UNAVAILABLE = (
         WhyRow(label="Scoring", text="With no outcome, no mark could be scored. Agreement with a reference box is "
                                      "not sensitivity or predictive value."),
         WhyRow(label="Synthetic cohort", text="Model profiles and similar past cases are built from the synthetic "
-                                              "cohort only. Switch the data source to see them."),
+                                              "cohort only. Open the app without POLARE_DATA_SOURCE=vindr to "
+                                              "see them."),
     )),
 )
 BANNER = Notice("", "This page shows the synthetic cohort only.", (
