@@ -19,6 +19,7 @@ import theme
 import viewer
 from polare.agent.similar import CANCERS, MARKS
 from polare.data.models import get_model, label
+from views import vindr_sample
 
 CONTEXT_CHIPS = [("density", "Density"), ("has_prior", "Prior"), ("implants", "Implants"),
                  ("post_surgical", "Post-surgical change"), ("family_history", "Family history"),
@@ -145,6 +146,9 @@ def _reveal(p, exam_id: str) -> dict | None:
 
 
 def render() -> None:
+    if state.vindr_mode():   # local VinDr-Mammo sample: real images, no outcomes, no model output
+        vindr_sample.render_reading()
+        return
     p = state.current()
     wl = state.worklist(p)
     if wl.empty:

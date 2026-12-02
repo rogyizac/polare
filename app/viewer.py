@@ -42,7 +42,10 @@ def _rgba(hex_color: str, alpha: float) -> str:
 
 
 def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: dict[tuple[str, str], TrustCard],
-                show_ai: bool, show_polare: bool, truth: dict | None = None, height: int = 440) -> go.Figure:
+                show_ai: bool, show_polare: bool, truth: dict | None = None, height: int = 440,
+                image_label: str = "SYNTHETIC IMAGE", reference: list | None = None) -> go.Figure:
+    """`image_label` names where the pixels come from. `reference` is a list of a dataset's own
+    annotation boxes (canonical frame); they are drawn as dotted squares in their own color."""
     fig = go.Figure()
     for (lat, view), x0 in OFFSETS.items():
         fig.add_layout_image(dict(source=uris[(lat, view)], xref="x", yref="y", x=x0, y=ASPECT, sizex=1,
@@ -52,12 +55,14 @@ def exam_figure(uris: dict[tuple[str, str], str], marks: pd.DataFrame, cards: di
                            xanchor="left" if lat == "R" else "right", yanchor="top",
                            font=dict(size=12, color=theme.TEXT_2, family=theme.MONO))
     for x_mid in (1.0, 3.08):
-        fig.add_annotation(x=x_mid, y=0.03, text="SYNTHETIC IMAGE", showarrow=False, yanchor="bottom",
+        fig.add_annotation(x=x_mid, y=0.03, text=image_label, showarrow=False, yanchor="bottom",
                            font=dict(size=10, color=theme.MUTED, family=theme.MONO))
 
     if show_ai:
         for level in ("low", "moderate", "high"):   # brightest stars drawn last, on top
             _add_marks(fig, marks, cards, show_polare, level)
+    if reference:
+        _add_reference(fig, reference)
     if truth and truth.get("cancer"):
         for view in ("CC", "MLO"):
             x, y = geo.site_xy(truth["site"], view)
@@ -119,6 +124,32 @@ def _add_marks(fig: go.Figure, marks: pd.DataFrame, cards: dict, show_polare: bo
             marker=dict(symbol="star-diamond-open" if level == "low" else "star-diamond", size=STAR_SIZE[level],
                         color=color, line=dict(color="#0b0e13" if level != "low" else color,
                                                width=1.5 if level != "low" else 2))))
+
+
+def _add_reference(fig: go.Figure, boxes: list) -> None:
+    """A dataset's reference annotations: dotted squares with the recorded label. Not model output."""
+    xs, ys, hover = [], [], []
+    for b in boxes:
+        (xa, ya), (xb, yb) = _xy(b.laterality, b.view, b.x0, b.y0), _xy(b.laterality, b.view, b.x1, b.y1)
+        x0, x1, y0, y1 = min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)
+        labels = ", ".join(b.labels)
+        fig.add_shape(type="rect", x0=x0, x1=x1, y0=y0, y1=y1, layer="above",
+                      line=dict(color=theme.REFERENCE, width=2, dash="dot"))
+        fig.add_annotation(x=x0, y=y1 + 0.012, text=labels, showarrow=False, xanchor="left", yanchor="bottom",
+                           font=dict(size=11, color=theme.TEXT, family=theme.MONO),
+                           bgcolor="rgba(11,14,19,0.70)", borderpad=2)
+        xs.append((x0 + x1) / 2)
+        ys.append((y0 + y1) / 2)
+        recorded = f"<br>Recorded for this finding: {b.birads}" if b.birads else ""
+        hover.append(f"<b>Reference annotation (dataset readers)</b><br>{labels}{recorded}<br>Not model output")
+    if xs:
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers", hovertext=hover, hoverinfo="text",
+                                 marker=dict(size=26, color="rgba(0,0,0,0)")))
+
+
+def reference_legend_html(source: str) -> str:
+    return theme.row(theme.chip(f"{source} reference annotation (dataset readers, not a model)",
+                                ring=theme.REFERENCE))
 
 
 def _rgb(hex_color: str) -> tuple[int, int, int]:

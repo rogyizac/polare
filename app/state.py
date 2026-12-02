@@ -6,6 +6,8 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -17,6 +19,7 @@ from polare.agent.agent import assist
 from polare.agent.similar import similar_cases
 from polare.contracts import AIMark, CaseExample, ExamBrief, Parameter, SimilarCases, TrustLevel
 from polare.data import parameters as P
+from polare.data import vindr
 from polare.data.images import SyntheticImages
 from polare.data.loaders import DEFAULT_DIR, World, load_world
 from polare.pipeline import Pipeline, build
@@ -54,7 +57,8 @@ def current(extra: list[Parameter] | None = None) -> Pipeline:
 
 
 def use_llm() -> bool:
-    return bool(st.session_state.get("use_llm", False)) and llm.is_configured()
+    """Never with the local VinDr-Mammo sample: that data is rules-only and stays on this machine."""
+    return bool(st.session_state.get("use_llm", False)) and llm.is_configured() and not vindr_mode()
 
 
 def brief(p: Pipeline, exam_id: str) -> ExamBrief:
@@ -148,3 +152,59 @@ def guided_cases(as_of_date: str, params: str) -> dict[str, str]:
         "A cancer one model did not mark": d[d.cancer & (d.a_marks == 0)],
     }
     return {label: sub.exam_id.iloc[0] for label, sub in picks.items() if len(sub)}
+
+
+# ---------------------------------------------------------------- local VinDr-Mammo sample (opt-in)
+
+SOURCES = {"synthetic": "Synthetic cohort", "vindr": "VinDr-Mammo sample"}
+
+
+def vindr_available() -> bool:
+    """True when a sample folder is configured (POLARE_VINDR_ROOT or real_data/vindr-mammo) and complete."""
+    return vindr.available()
+
+
+def default_source() -> str:
+    wanted = os.environ.get("POLARE_DATA_SOURCE", "synthetic").strip().lower()
+    return "vindr" if wanted == "vindr" and vindr_available() else "synthetic"
+
+
+def vindr_mode() -> bool:
+    chosen = st.session_state.get("data_source") or default_source()
+    return chosen == "vindr" and vindr_available()
+
+
+@st.cache_resource(show_spinner="Reading the local VinDr-Mammo sample…")
+def _vindr(root: str, stamp: float) -> tuple[vindr.VindrSample, vindr.VindrImages]:
+    sample = vindr.load_sample(Path(root))
+    return sample, vindr.VindrImages(sample)
+
+
+def _vindr_key() -> tuple[str, float]:
+    """The sample folder and the age of its reports file, so regenerated reports are picked up."""
+    root = vindr.sample_root()
+    saved = root / vindr.reports.REPORTS_FILE
+    return str(root), saved.stat().st_mtime if saved.exists() else 0.0
+
+
+def vindr_sample() -> vindr.VindrSample:
+    return _vindr(*_vindr_key())[0]
+
+
+@st.cache_data(show_spinner="Reading the images…", max_entries=96)
+def _vindr_uri(root: str, stamp: float, exam_id: str, laterality: str, view: str) -> str:
+    arr = _vindr(root, stamp)[1].view(exam_id, laterality, view)
+    if laterality == "R":
+        arr = arr[:, ::-1]
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="JPEG", quality=90)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def vindr_view_uri(exam_id: str, laterality: str, view: str) -> str:
+    """One view of a sample exam as a JPEG data URI, held in memory only: nothing is written to disk."""
+    return _vindr_uri(*_vindr_key(), exam_id, laterality, view)
+
+
+def vindr_boxes(exam_id: str) -> list[vindr.ReferenceBox]:
+    return _vindr(*_vindr_key())[1].boxes(exam_id)

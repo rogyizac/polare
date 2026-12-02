@@ -10,6 +10,7 @@ import theme
 from polare.agent import llm
 from polare.agent.curation import extract_report_llm
 from polare.data.models import label
+from views import vindr_sample
 
 KINDS = {
     "Cancer found at screening": lambda e, benign: e[(e.status == "matured") & (e.detection_mode == "screen_detected")],
@@ -92,6 +93,9 @@ def _record(p, exam_id: str) -> None:
 
 
 def render() -> None:
+    if state.vindr_mode():   # local VinDr-Mammo sample: nothing in it enters the ledger
+        vindr_sample.render_curation()
+        return
     p = state.current()
     L = p.ledger
     theme.title("Data curation", "The ledger builds itself as work happens. Models are logged when an exam is run; "

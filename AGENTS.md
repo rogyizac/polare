@@ -14,7 +14,7 @@ Do this before anything else, then read the `AGENTS.md` in the module you are ab
 1. The Makefile calls `python` and `pip` directly, and the project needs Python 3.10+. macOS ships
    only `python3` (3.9), so create and activate a virtualenv first:
    `python3.12 -m venv .venv && source .venv/bin/activate` (any 3.10+ interpreter works; `.venv/` is gitignored).
-2. `make setup`, then `make demo-check`. Expect `62 passed` and `demo-check OK`. `data/` is generated
+2. `make setup`, then `make demo-check`. Expect `81 passed` and `demo-check OK`. `data/` is generated
    locally and gitignored, so a fresh clone has no data until this runs.
 3. No API key is needed. Without one the app runs in rules-only mode, which is the demo default.
    Never read or print `.env`.
@@ -35,6 +35,10 @@ Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe change
   and weaknesses (`ModelProfile.found_by_type`) and is used only to say what its silence is worth.
 - Done (December 1): "See similar cases" under every line opens the past exams behind it, where the
   model failed and where it did not, with counts by breast density (`agent/similar.py`, `app/cases.py`).
+- Done (December 2): opt-in local VinDr-Mammo sample mode (`data/vindr.py`, `data/vindr_reports.py`,
+  `app/views/vindr_sample.py`). Real four-view images with the dataset's reference boxes and one synthetic
+  report per exam, in the Reading room and Data curation pages. Follow-up, pathology and model performance
+  are shown as unavailable there. The synthetic cohort stays the default and the shareable build.
 - Models are placeholders (`model_a` commercial detector, `model_b` open-source classifier with
   Grad-CAM). No real model output is connected.
 - Data is synthetic. EMBED is the planned source for images and outcomes; no adapter exists yet.
@@ -62,6 +66,11 @@ Hackathon ends **December 2, 2026**. Protect the demo: prefer small, safe change
 - **No citation from memory.** A knowledge-base entry is added only after retrieving the record from
   PubMed or the publisher. Summarize in your own words.
 - **Synthetic images are labeled** as synthetic in the viewer, and simulated marks stay inside breast tissue.
+- **The VinDr-Mammo sample stays on one machine.** Restricted license: no row, identifier, image, report
+  text or derivative in git, in a log, in a screenshot, in a prompt or in any external service. Rules mode
+  only. Test against invented fixtures (`tests/test_vindr.py`); on the real sample run `make vindr-check`,
+  which prints counts only. Never open or print a case. Never turn a recorded BI-RADS category or a
+  reference box into an outcome, a sensitivity or a predictive value.
 
 ## Architecture
 Three layers. Each talks only to the one below it, through `src/polare/contracts.py`.
@@ -69,6 +78,7 @@ Three layers. Each talks only to the one below it, through `src/polare/contracts
 DATA LAYER    src/polare/data/
   simulator.py -> data/*.jsonl -> loaders.py (World: exams, inference log, reports, pathology, codes)
   models.py (ModelSpec registry)   parameters.py (parameter registry)   geometry.py   images.py
+  vindr.py + vindr_reports.py      optional local VinDr-Mammo sample: images, reference boxes, synthetic reports
         |
 AGENT LAYER   src/polare/agent/
   curation.py    report text -> StructuredReport; pathology -> Outcome; marks labeled   => Ledger
@@ -117,6 +127,8 @@ Codex: `$demo-check` or `/skills`. If your tool can't load skills, open the SKIL
 - `make kb` — regenerate `docs/knowledge-base.md` after editing `knowledge/evidence.json`
 - `make app` — launch UI at http://localhost:8501
 - `make demo-check` — must pass before merging to `main`
+- `make vindr-check VINDR_ROOT=...` — regenerate the synthetic reports of the local VinDr-Mammo sample and
+  validate it (counts only); `make app-vindr VINDR_ROOT=...` opens the app on it
 
 ## Git workflow
 - Branch per person/feature: `rohan/simulator-mimics`, `t3/agent-prompt`. Never commit straight to `main`.

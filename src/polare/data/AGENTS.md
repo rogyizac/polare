@@ -14,6 +14,13 @@ The data layer: what a site already has, and the data model. Also owns `../contr
   image renderer both use it, which is why marks always land inside tissue. `reported_xy` turns a pathology
   location (quadrant, distance from the nipple) into an approximate place on a view.
 - `images.py`: procedural mammogram drawings and the `ImageProvider` seam for real images.
+- `vindr.py`: the optional local VinDr-Mammo sample. `load_sample()` reads the annotation tables and the saved
+  reports; `VindrImages` is an `ImageProvider` that decodes the DICOM files (window applied, MONOCHROME1
+  inverted), mirrors the chest wall to the left, crops a right and left pair to one size and moves the
+  dataset's boxes with the image (`ViewTransform`). `check()` validates the sample and prints counts only.
+  A study has no outcome and no mark by construction; the text the app shows for that lives here too.
+- `vindr_reports.py`: the deterministic report generator for that sample. One report per exam, written only
+  from the annotations, every one starting with `REPORT_LABEL`.
 
 When editing
 - Keep it deterministic for a given `--seed`; the README demo path depends on the default seed.
@@ -22,6 +29,10 @@ When editing
 - The pipeline must never read `sim_truth.jsonl`. It is for tests, synthetic images and the demo reveal toggle.
 - A new model or version = the `add-model` skill.
 - A real-data adapter must emit the same contract objects. Real data never enters git.
+- VinDr-Mammo is under a restricted license. Work on it through `make vindr-check` (counts only). Do not open,
+  print or log a row, an identifier, an image or a report, and keep `repr` of anything that holds them empty.
+  Change the report wording only in `vindr_reports.py`, never add a fact the annotations do not hold, then
+  regenerate (`make vindr-reports`) and update `tests/test_vindr.py`.
 - After changing generation logic: `make data && make test && make pipeline`, then check the built-in stories
   still show up in the profiles (Model A: calcification marks in dense breasts, scars, a-1.2 change; Model B:
   calcifications missed, implants, scanner_3).

@@ -7,6 +7,7 @@ import streamlit as st
 import state
 import theme
 from polare.agent import knowledge as kb
+from views import vindr_sample
 
 
 def _entry(e) -> str:
@@ -28,6 +29,7 @@ def render() -> None:
     theme.title("Evidence", "Published work that supports the approach and gives a new model a starting profile "
                             "before any local outcome exists. Each entry was retrieved from PubMed or the "
                             "publisher and summarized; local results then confirm or contradict it.")
+    vindr_sample.banner()
     if not p.kb:
         st.html(theme.card("The knowledge base is empty. Add verified entries to knowledge/evidence.json.", "note"))
     n_priors = sum(len(e.priors) for e in p.kb)

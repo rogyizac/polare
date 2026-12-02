@@ -13,6 +13,7 @@ from polare.agent.profile import describe
 from polare.contracts import Parameter, ParameterSource
 from polare.data import parameters as P
 from polare.data.models import get_model, label
+from views import vindr_sample
 
 SOURCES = {ParameterSource.ICD10: "ICD-10 diagnosis codes", ParameterSource.CPT: "CPT procedure codes",
            ParameterSource.REPORT: "Phrases in the report"}
@@ -108,6 +109,7 @@ def render() -> None:
     theme.title("Parameters", "The dimensions every model is evaluated on. Add one from diagnosis codes, procedure "
                               "codes or report phrases; Polare fills it for every exam using only what was on "
                               "record at the time, then re-runs the subgroup evaluation.")
+    vindr_sample.banner()
     theme.heading(f"In the data model ({len(p.ledger.parameters)})")
     _registered(p)
     custom = P.load_custom(state.DATA_DIR)

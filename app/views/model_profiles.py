@@ -12,6 +12,7 @@ import theme
 from polare.agent.evaluation import TYPES
 from polare.agent.similar import kind_of
 from polare.data.models import get_model, label
+from views import vindr_sample
 
 STATUS_CHIP = {"confirmed": ("Confirmed here", "good"), "contradicted": ("Contradicted here", "critical"),
                "not_observed": ("Not seen here so far", None), "untested": ("Not yet testable here", None)}
@@ -131,6 +132,7 @@ def render() -> None:
     theme.title("Model profiles", "What each model can be relied on for at this site, measured against 12-month "
                                   "outcomes. Published evidence fills in where local data is still thin, and is "
                                   "checked against local results as they arrive.")
+    vindr_sample.banner()
     ids = [m.model_id for m in p.world.models]
     model_id = st.segmented_control("Model", ids, format_func=label, default=ids[0], key="profile_model",
                                     label_visibility="collapsed") or ids[0]

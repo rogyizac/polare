@@ -4,6 +4,7 @@ Dark reading-room surface. Color is reserved for meaning:
 - blue / orange  identify the two models (validated as a colorblind-safe pair on this surface)
 - gold           is Polare's star: guidance, brighter = more reliable
 - status colors  only for states (confirmed, contradicted, cancer in the demo reveal)
+- violet         reference annotations that come with a dataset (never a model, never Polare)
 Text always uses the text tokens, never a data color.
 """
 
@@ -22,6 +23,7 @@ GRID, AXIS = "#1c2430", "#2f3948"
 GOLD = "#fab219"
 MODEL_COLORS = {"model_a": "#3987e5", "model_b": "#d95926"}
 NEUTRAL_MARK = "#55616f"   # de-emphasized series
+REFERENCE = "#b79cf2"      # a dataset's own reference annotations: squares, never circles
 TRUST_COLORS = {"high": GOLD, "moderate": "#c3ccd8", "low": "#66727f"}
 TRUST_LABEL = {"high": "Close look", "moderate": "Mixed record", "low": "Low yield"}
 STATUS = {"good": "#0ca30c", "warning": GOLD, "serious": "#ec835a", "critical": "#d03b3b"}
@@ -159,9 +161,11 @@ def why(rows, said: str = "") -> str:
     return f'<details class="pl-why"><summary>Why</summary>{lead}<div class="pl-kv">{body}</div></details>'
 
 
-def footer() -> None:
-    st.html('<div class="pl-foot">Synthetic data and placeholder models. Decision support only: '
-            'Polare never states a diagnosis or a BI-RADS assessment.</div>')
+def footer(text: str | None = None) -> None:
+    """The line under every page. `text` replaces it when the page shows another data source."""
+    text = text or ("Synthetic data and placeholder models. Decision support only: "
+                    "Polare never states a diagnosis or a BI-RADS assessment.")
+    st.html(f'<div class="pl-foot">{esc(text)}</div>')
 
 
 def style_figure(fig, height: int, legend: bool = False):

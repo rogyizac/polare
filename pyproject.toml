@@ -16,7 +16,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "pydicom>=2.4"]
+vindr = ["pydicom>=2.4"]   # reads the DICOM files of the optional local VinDr-Mammo sample
 
 [build-system]
 requires = ["setuptools>=68"]

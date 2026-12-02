@@ -11,6 +11,10 @@ The UI layer. Streamlit, `make app` → http://localhost:8501
   up), a tile per breast density, and a density filter. `cases.button(...)` goes under any card whose object has
   a `group`.
 - `views/`: `reading_room`, `model_profiles`, `data_curation`, `parameters`, `evidence`.
+- `views/vindr_sample.py`: the same Reading room and Data curation pages for the optional local VinDr-Mammo
+  sample (Settings → Data source, offered only when the sample folder exists). Real images in the four-view
+  layout, the dataset's reference boxes under their own toggle, the labeled synthetic report, and cards that
+  say follow-up, pathology and model performance are unavailable. The other pages show a one-line banner.
 
 Reading flow: the exam opens with no AI. "AI outputs" shows the marks. "Polare check" adds a star per mark
 (gold = worth a close look, pale = mixed record, gray outline = low yield). Hovering a star shows one plain line;
@@ -38,4 +42,9 @@ Rules
   and it fails quietly.
 - `guided_cases` peeks at the simulator's answer key to pick teaching cases. That is a demo helper: nothing else in
   the app may do it, except the "Reveal 12-month outcome" toggle.
+- VinDr-Mammo sample: read it only through `state.vindr_sample()`, `state.vindr_view_uri()` and
+  `state.vindr_boxes()`. Show the alias, never a dataset identifier. Reference boxes are dotted squares in
+  `theme.REFERENCE`, never circles and never a model color. No AI mark, star, trust level, count or similar
+  case in this mode, and no LLM. The viewer label is `vindr.IMAGE_LABEL`, the footer `vindr.FOOTER`. Do not
+  take screenshots of this mode for a pull request or a slide.
 - After a UI change: `make test` (tests/test_app.py renders every page) and look at the page in a browser.

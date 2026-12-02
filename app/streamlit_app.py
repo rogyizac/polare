@@ -43,12 +43,22 @@ page.run()
 
 with st.sidebar:   # settings shared by every page, below whatever the page put in the sidebar
     theme.heading("Settings")
+    if state.vindr_available():   # opt-in: only offered when a local sample folder is configured
+        names = list(state.SOURCES)
+        st.radio("Data source", names, format_func=state.SOURCES.get, key="data_source",
+                 index=names.index(state.default_source()),
+                 help="The VinDr-Mammo sample is read from this machine only. It has images and reader "
+                      "annotations, no outcomes and no model output.")
+    local_sample = state.vindr_mode()
     last = state.world().last_exam_date.date()
     st.date_input("Today", value=last, min_value=state.world().exams.exam_date.min().date(), max_value=last,
-                  key="as_of", help="Polare only uses what was on record by this date. Move it back to see how "
-                                    "much less was known earlier.")
+                  key="as_of", disabled=local_sample,
+                  help="Polare only uses what was on record by this date. Move it back to see how "
+                       "much less was known earlier.")
     configured = llm.is_configured()
-    st.toggle(f"LLM wording ({llm.provider_name()})", key="use_llm", disabled=not configured,
+    st.toggle(f"LLM wording ({llm.provider_name()})", key="use_llm", disabled=not configured or local_sample,
               help="Rewords Polare's messages. Trust levels always come from the rules. "
-                   "Set LLM_PROVIDER and its API key in .env; without one the app runs fully offline.")
-    st.html('<div class="pl-muted">Synthetic cohort · placeholder models</div>')
+                   "Set LLM_PROVIDER and its API key in .env; without one the app runs fully offline. "
+                   "Always off for the VinDr-Mammo sample, which is rules-only.")
+    st.html('<div class="pl-muted">VinDr-Mammo local sample · rules only · nothing leaves this machine</div>'
+            if local_sample else '<div class="pl-muted">Synthetic cohort · placeholder models</div>')

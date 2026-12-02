@@ -1,4 +1,7 @@
-.PHONY: setup data schemas kb pipeline test lint app demo-check skills
+.PHONY: setup data schemas kb pipeline test lint app demo-check skills vindr-reports vindr-check app-vindr
+
+# Local VinDr-Mammo sample (restricted license). It stays on this machine and is never in git.
+VINDR_ROOT ?= real_data/vindr-mammo
 
 setup:            ## install everything (run once)
 	pip install -e ".[dev]"
@@ -27,6 +30,15 @@ app:              ## launch the demo UI
 
 demo-check: data schemas kb test   ## must pass before merging to main
 	@echo "demo-check OK"
+
+vindr-reports:    ## write one synthetic report per exam of the local VinDr-Mammo sample
+	python -m polare.data.vindr_reports "$(VINDR_ROOT)"
+
+vindr-check: vindr-reports   ## regenerate the reports, then validate the sample (prints counts only)
+	python -m polare.data.vindr check "$(VINDR_ROOT)"
+
+app-vindr: vindr-check       ## launch the UI on the local VinDr-Mammo sample (rules only, nothing leaves this machine)
+	POLARE_VINDR_ROOT="$(abspath $(VINDR_ROOT))" POLARE_DATA_SOURCE=vindr streamlit run app/streamlit_app.py
 
 skills:           ## Windows fallback: copy shared skills for Claude Code if the symlink didn't survive checkout
 	rm -rf .claude/skills && mkdir -p .claude/skills && cp -r .agents/skills/* .claude/skills/

@@ -90,7 +90,23 @@ The worklist has 201 unread exams with 215 AI marks. Polare rates 171 of them lo
 
 - Everything in this repo is synthetic. `make data` writes a small cohort to `data/` (gitignored): 6,000 patients, about 22,000 exams, free-text reports, pathology reports and code history. Cancer prevalence is enriched to about 2% so subgroups are usable.
 - Images are procedural drawings, labeled as synthetic in the viewer. Simulated marks always fall inside breast tissue.
+- Optional real images: a local VinDr-Mammo sample, see below. It has no outcomes, so it never feeds the ledger.
 - Planned image and outcome source: the [EMBED dataset](https://pubmed.ncbi.nlm.nih.gov/36721407/). Real data stays under `real_data/` (gitignored) and never enters git. See [docs/architecture.md](docs/architecture.md#connecting-real-data-and-real-models).
+
+## Local VinDr-Mammo sample (optional)
+
+The Reading room and Data curation pages can also show a small local sample of [VinDr-Mammo v1.0.0](https://physionet.org/content/vindr-mammo/1.0.0/): real four-view mammograms with the reference boxes drawn by the dataset's readers and one synthetic report per exam, written only from those annotations and labeled "Synthetic report derived from VinDr-Mammo annotations".
+
+The dataset is under a restricted data license, so the sample is not in this repo. It stays on one machine, outside git, and is used in rules mode only: no row, identifier, image or report text goes into a prompt, a log, a screenshot or any external service. Exams are shown under an alias ("VinDr 01"). The synthetic cohort stays the default and is the shareable build.
+
+```bash
+make vindr-check VINDR_ROOT=/path/to/vindr-mammo   # regenerate the reports, validate the sample: counts only
+make app-vindr   VINDR_ROOT=/path/to/vindr-mammo   # open the app on the sample
+```
+
+Without `VINDR_ROOT` the folder is `real_data/vindr-mammo` (gitignored). The app offers the switch under *Settings → Data source* whenever that folder is complete; `POLARE_VINDR_ROOT` and `POLARE_DATA_SOURCE` in `.env` do the same as the make variables.
+
+VinDr-Mammo has no pathology, no later exams and no model output. In this mode follow-up, pathology and model performance are shown as unavailable, no AI mark is drawn, and a recorded BI-RADS category or a reference box is never read as an outcome, sensitivity or predictive value. Model profiles, similar past cases and the 12-month ledger keep coming from the synthetic cohort.
 
 ## Supporting literature
 
