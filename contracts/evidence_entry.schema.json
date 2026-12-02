@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "LiteraturePrior": {
+      "description": "A published strength or weakness, usable before local data exists.",
+      "properties": {
+        "model_class": {
+          "description": "commercial_detection | open_source_classifier | any_ai",
+          "title": "Model Class",
+          "type": "string"
+        },
+        "metric": {
+          "description": "sensitivity | false_positive | precision | localization",
+          "title": "Metric",
+          "type": "string"
+        },
+        "direction": {
+          "description": "lower | higher",
+          "title": "Direction",
+          "type": "string"
+        },
+        "parameter": {
+          "title": "Parameter",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Values",
+          "type": "array"
+        },
+        "finding_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finding Type"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_class",
+        "metric",
+        "direction",
+        "parameter",
+        "statement"
+      ],
+      "title": "LiteraturePrior",
+      "type": "object"
+    }
+  },
+  "description": "One verified publication in the knowledge base.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "authors": {
+      "title": "Authors",
+      "type": "string"
+    },
+    "journal": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journal"
+    },
+    "year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Year"
+    },
+    "pmid": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pmid"
+    },
+    "doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Doi"
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Url"
+    },
+    "source": {
+      "default": "pubmed",
+      "title": "Source",
+      "type": "string"
+    },
+    "study": {
+      "default": "",
+      "title": "Study",
+      "type": "string"
+    },
+    "finding": {
+      "title": "Finding",
+      "type": "string"
+    },
+    "relevance": {
+      "default": "",
+      "title": "Relevance",
+      "type": "string"
+    },
+    "priors": {
+      "items": {
+        "$ref": "#/$defs/LiteraturePrior"
+      },
+      "title": "Priors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "topic",
+    "title",
+    "authors",
+    "finding"
+  ],
+  "title": "EvidenceEntry",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
+}

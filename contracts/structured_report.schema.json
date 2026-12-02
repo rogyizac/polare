@@ -1,0 +1,203 @@
+{
+  "$defs": {
+    "Density": {
+      "description": "BI-RADS breast density category.",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "Density",
+      "type": "string"
+    },
+    "FindingType": {
+      "description": "BI-RADS mammography finding categories. UNKNOWN = the model gives a region but no type\n(for example a Grad-CAM hot spot from an open-source classifier).",
+      "enum": [
+        "mass",
+        "calcification",
+        "asymmetry",
+        "architectural_distortion",
+        "unknown"
+      ],
+      "title": "FindingType",
+      "type": "string"
+    },
+    "Laterality": {
+      "enum": [
+        "L",
+        "R"
+      ],
+      "title": "Laterality",
+      "type": "string"
+    },
+    "Quadrant": {
+      "enum": [
+        "upper outer",
+        "upper inner",
+        "lower outer",
+        "lower inner"
+      ],
+      "title": "Quadrant",
+      "type": "string"
+    },
+    "ReportFinding": {
+      "properties": {
+        "finding_type": {
+          "$ref": "#/$defs/FindingType"
+        },
+        "laterality": {
+          "$ref": "#/$defs/Laterality"
+        },
+        "quadrant": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quadrant"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        }
+      },
+      "required": [
+        "finding_type",
+        "laterality"
+      ],
+      "title": "ReportFinding",
+      "type": "object"
+    },
+    "ScreeningAssessment": {
+      "description": "Screening BI-RADS as written by the radiologist: 0 = recall, 1 = negative, 2 = benign.\nPolare records this from the report; it never produces one.",
+      "enum": [
+        0,
+        1,
+        2
+      ],
+      "title": "ScreeningAssessment",
+      "type": "integer"
+    }
+  },
+  "description": "What the curation step extracts from one free-text report.",
+  "properties": {
+    "exam_id": {
+      "title": "Exam Id",
+      "type": "string"
+    },
+    "density": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Density"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "has_prior": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Prior mammogram available for comparison",
+      "title": "Has Prior"
+    },
+    "family_history": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Family History"
+    },
+    "personal_history": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Personal History"
+    },
+    "implants": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Implants"
+    },
+    "post_surgical": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Post Surgical"
+    },
+    "assessment": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScreeningAssessment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/ReportFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "extracted_by": {
+      "default": "rules",
+      "description": "'rules' or the LLM model id",
+      "title": "Extracted By",
+      "type": "string"
+    }
+  },
+  "required": [
+    "exam_id"
+  ],
+  "title": "StructuredReport",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
+}

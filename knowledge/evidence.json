@@ -1,0 +1,1262 @@
+{
+  "version": 1,
+  "retrieved": "2026-12-01",
+  "entries": [
+    {
+      "id": "jeong2023-embed-dataset",
+      "topic": "dataset",
+      "title": "The EMory BrEast imaging Dataset (EMBED): A Racially Diverse, Granular Dataset of 3.4 Million Screening and Diagnostic Mammographic Images",
+      "authors": "Jeong JJ, Vey BL, Bhimireddy A, et al.",
+      "journal": "Radiol Artif Intell",
+      "year": 2023,
+      "pmid": "36721407",
+      "doi": "10.1148/ryai.220047",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36721407/",
+      "source": "pubmed",
+      "study": "Dataset description; 3,383,659 2D and DBT screening and diagnostic mammograms from about 116,000 women at four hospitals of one US institution, January 2013 to December 2020",
+      "finding": "EMBED pairs the images with about 40,000 annotated lesions (regions of interest) linked to structured imaging descriptors and to 56 pathologic outcomes grouped into seven severity classes. Self-reported race was 42% African American and 39% White, and 20% of the dataset is openly released through the AWS Open Data Program.",
+      "relevance": "This is the image source planned for Polare, and its lesion-level regions with linked descriptors and pathology are what make ground truth per finding type and per subgroup possible.",
+      "priors": []
+    },
+    {
+      "id": "lang2023-masai-safety-analysis",
+      "topic": "ai_screening_performance",
+      "title": "Artificial intelligence-supported screen reading versus standard double reading in the Mammography Screening with Artificial Intelligence trial (MASAI): a clinical safety analysis of a randomised, controlled, non-inferiority, single-blinded, screening accuracy study",
+      "authors": "Lång K, Josefsson V, Larsson AM, et al.",
+      "journal": "Lancet Oncol",
+      "year": 2023,
+      "pmid": "37541274",
+      "doi": "10.1016/S1470-2045(23)00298-X",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37541274/",
+      "source": "pubmed",
+      "study": "Randomised controlled trial, prespecified clinical safety analysis; 80,033 women at four Swedish screening sites; AI (Transpara 1.7.0) for triage and detection support versus standard double reading",
+      "finding": "AI-supported screening detected 6.1 cancers per 1000 women versus 5.1 per 1000 with standard double reading (ratio 1.2, 95% CI 1.0-1.5), with a false-positive rate of 1.5% in both arms and 44.3% less screen-reading workload. Radiologists saw AI risk scores for all exams but CAD marks only for exams scored 8 to 10.",
+      "relevance": "Benchmark randomised evidence for a commercial detection AI used as reader support, and a precedent for limiting displayed marks to higher-risk exams, the alert-burden problem Polare addresses.",
+      "priors": []
+    },
+    {
+      "id": "dembrower2023-screentrustcad",
+      "topic": "ai_screening_performance",
+      "title": "Artificial intelligence for breast cancer detection in screening mammography in Sweden: a prospective, population-based, paired-reader, non-inferiority study",
+      "authors": "Dembrower K, Crippa A, Colón E, et al.",
+      "journal": "Lancet Digit Health",
+      "year": 2023,
+      "pmid": "37690911",
+      "doi": "10.1016/S2589-7500(23)00153-X",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37690911/",
+      "source": "pubmed",
+      "study": "Prospective, population-based, paired-reader non-inferiority study (ScreenTrustCAD); 55,581 women aged 40-74 without breast implants, one Stockholm hospital",
+      "finding": "Reading by one radiologist plus AI detected 261 cancers versus 250 for standard double reading (relative proportion 1.04, 95% CI 1.00-1.09), and AI as a single reader detected 246 versus 250; both were non-inferior. Women with breast implants were not included.",
+      "relevance": "Prospective evidence for AI as an independent reader, and a reminder that implants sit outside the trial evidence base, so Polare must build that subgroup's reliability from local data.",
+      "priors": []
+    },
+    {
+      "id": "eisemann2025-praim-implementation",
+      "topic": "ai_screening_performance",
+      "title": "Nationwide real-world implementation of AI for cancer detection in population-based mammography screening",
+      "authors": "Eisemann N, Bunk S, Mukama T, et al.",
+      "journal": "Nat Med",
+      "year": 2025,
+      "pmid": "39775040",
+      "doi": "10.1038/s41591-024-03408-6",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39775040/",
+      "source": "pubmed",
+      "study": "Observational multicentre implementation study (PRAIM); 463,094 women aged 50-69 screened at 12 German sites by 119 radiologists, 260,739 of them with AI support",
+      "finding": "AI-supported double reading found 6.7 cancers per 1000 women versus 5.7 per 1000 without AI (17.6% higher), with a non-inferior recall rate (37.4 versus 38.3 per 1000) and a higher positive predictive value of recall (17.9% versus 14.9%).",
+      "relevance": "A nationwide real-world deployment that reports programme-level gains only; it does not say in which exams the AI is more or less reliable, which is the gap Polare fills.",
+      "priors": []
+    },
+    {
+      "id": "lauritzen2022-ai-screening-protocol",
+      "topic": "ai_screening_performance",
+      "title": "An Artificial Intelligence-based Mammography Screening Protocol for Breast Cancer: Outcome and Radiologist Workload",
+      "authors": "Lauritzen AD, Rodríguez-Ruiz A, von Euler-Chelpin MC, et al.",
+      "journal": "Radiology",
+      "year": 2022,
+      "pmid": "35438561",
+      "doi": "10.1148/radiol.210948",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35438561/",
+      "source": "pubmed",
+      "study": "Retrospective simulation; 114,421 screening examinations, Danish Capital Region, 2014-2015",
+      "finding": "A protocol in which AI ruled out low-score exams, recalled the most suspicious ones and left the rest to two radiologists reached 69.7% sensitivity versus 70.8% for radiologists (non-inferior) and 98.6% versus 98.1% specificity, cutting reading workload by 62.6% and avoiding 25.1% of false-positive screenings. The authors report consistent results across BI-RADS density categories, although this was not statistically shown for sensitivity.",
+      "relevance": "Shows score-based triage can remove workload and false positives, and is one of the evaluations that stratified results by breast density.",
+      "priors": []
+    },
+    {
+      "id": "brownmulry2026-commercial-dbt-subgroups",
+      "topic": "subgroup_performance",
+      "title": "Subgroup performance of a commercial digital breast tomosynthesis model for breast cancer detection",
+      "authors": "Brown-Mulry B, Isaac RS, Lee SH, et al.",
+      "journal": "Nat Commun",
+      "year": 2026,
+      "pmid": "41857004",
+      "doi": "10.1038/s41467-026-70637-3",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41857004/",
+      "source": "pubmed",
+      "study": "Retrospective cohort; 167,860 screening DBT exams from EMBED (1,368 screen-detected cancers, 166,387 negatives) scored by a commercial DBT detection model (Lunit INSIGHT DBT, named in the full text)",
+      "finding": "Overall AUROC was 0.91 and sensitivity 0.73, with no significant differences by race, ethnicity or age group. Sensitivity was lower for in-situ cancers (0.55), calcifications (0.66) and extremely dense breasts (0.63), and higher for masses (0.85) and architectural distortions (0.83). In the full-text results table, false-positive rates were highest for exams with architectural distortion (0.19) or calcification (0.18) and for women aged 75 or older (0.12 versus 0.07 overall).",
+      "relevance": "The closest published template for Polare: a commercial model profiled on EMBED along the same axes (density, age, race, finding type), showing that a good overall AUC hides weak spots.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "finding_type",
+          "values": [
+            "calcification"
+          ],
+          "finding_type": "calcification",
+          "statement": "On 167,860 EMBED screening DBT exams, a commercial model's sensitivity was lower for cancers with calcifications (0.66 versus 0.73 overall)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "mass"
+          ],
+          "finding_type": "mass",
+          "statement": "On EMBED screening DBT exams, a commercial model's sensitivity was higher for cancers presenting as a mass (0.85 versus 0.73 overall)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "architectural_distortion"
+          ],
+          "finding_type": "architectural_distortion",
+          "statement": "On EMBED screening DBT exams, a commercial model's sensitivity was higher for cancers with architectural distortion (0.83 versus 0.73 overall)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "density",
+          "values": [
+            "D"
+          ],
+          "finding_type": null,
+          "statement": "On EMBED screening DBT exams, a commercial model's sensitivity was 0.63 in extremely dense breasts versus 0.74-0.77 in non-dense breasts (0.71 in heterogeneously dense); the authors describe a trend rather than a significant difference."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "architectural_distortion"
+          ],
+          "finding_type": "architectural_distortion",
+          "statement": "Among non-cancer screening DBT exams in which architectural distortion was reported, a commercial model's false-positive rate was 0.19, the highest of the four finding types (0.07 overall)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "calcification"
+          ],
+          "finding_type": "calcification",
+          "statement": "Among non-cancer screening DBT exams with reported calcifications, a commercial model's false-positive rate was 0.18 (0.07 overall)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "age_band",
+          "values": [
+            "70+"
+          ],
+          "finding_type": null,
+          "statement": "On EMBED screening DBT exams, a commercial model's false-positive rate was 0.12 in women aged 75 or older versus 0.07 at ages 50-75 and 0.05 under 50."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "other",
+          "values": [
+            "DCIS"
+          ],
+          "finding_type": null,
+          "statement": "On EMBED screening DBT exams, a commercial model's sensitivity was 0.55 for ductal carcinoma in situ versus 0.83 for invasive cancer."
+        }
+      ]
+    },
+    {
+      "id": "nguyen2024-patient-characteristics-dbt",
+      "topic": "subgroup_performance",
+      "title": "Patient Characteristics Impact Performance of AI Algorithm in Interpreting Negative Screening Digital Breast Tomosynthesis Studies",
+      "authors": "Nguyen DL, Ren Y, Jones TM, et al.",
+      "journal": "Radiology",
+      "year": 2024,
+      "pmid": "38771177",
+      "doi": "10.1148/radiol.232286",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38771177/",
+      "source": "pubmed",
+      "study": "Retrospective cohort; 4,855 patients with negative screening DBT exams and 2 years of cancer-free follow-up at one US academic centre, scored by an FDA-approved AI algorithm",
+      "finding": "On truly negative exams, false-positive case scores were more likely in Black than in White patients (OR 1.5) and in women aged 71-80 (OR 1.9 versus 51-60), and less likely in Asian patients (OR 0.7) and women aged 41-50 (OR 0.6). False-positive risk scores were more likely in Black patients, in women aged 61-70 (OR 3.5) and with extremely dense breasts (OR 2.8 versus fatty).",
+      "relevance": "Direct evidence that the false-alarm rate of a commercial algorithm depends on race, age and density, which is why Polare reports reliability per subgroup instead of one overall figure.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "race_ethnicity",
+          "values": [
+            "Black"
+          ],
+          "finding_type": null,
+          "statement": "On negative screening DBT exams, an FDA-approved algorithm gave false-positive case scores more often in Black than in White patients (odds ratio 1.5)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "lower",
+          "parameter": "race_ethnicity",
+          "values": [
+            "Asian"
+          ],
+          "finding_type": null,
+          "statement": "On negative screening DBT exams, an FDA-approved algorithm gave false-positive case scores less often in Asian than in White patients (odds ratio 0.7)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "age_band",
+          "values": [
+            "70+"
+          ],
+          "finding_type": null,
+          "statement": "On negative screening DBT exams, an FDA-approved algorithm gave false-positive case scores more often in women aged 71-80 than in women aged 51-60 (odds ratio 1.9)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "lower",
+          "parameter": "age_band",
+          "values": [
+            "<50"
+          ],
+          "finding_type": null,
+          "statement": "On negative screening DBT exams, an FDA-approved algorithm gave false-positive case scores less often in women aged 41-50 than in women aged 51-60 (odds ratio 0.6)."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "density",
+          "values": [
+            "D"
+          ],
+          "finding_type": null,
+          "statement": "On negative screening DBT exams, an FDA-approved algorithm's 1-year risk score (not its case score) was falsely positive more often in extremely dense than in fatty breasts (odds ratio 2.8)."
+        }
+      ]
+    },
+    {
+      "id": "woo2025-subgroup-roi-classification",
+      "topic": "subgroup_performance",
+      "title": "Subgroup evaluation to understand performance gaps in deep learning-based classification of regions of interest on mammography",
+      "authors": "Woo M, Zhang L, Brown-Mulry B, et al.",
+      "journal": "PLOS Digit Health",
+      "year": 2025,
+      "pmid": "40198652",
+      "doi": "10.1371/journal.pdig.0000811",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40198652/",
+      "source": "pubmed",
+      "study": "Retrospective; ResNet152V2 classifier of normal versus potentially abnormal mammographic patches from EMBED (29,144 training, 9,910 validation and 13,390 test patches)",
+      "finding": "Despite an overall AUC of 0.975, false positives rose with breast density (relative risk 1.891 for BI-RADS C and 2.486 for D), and false negatives were associated with architectural distortion (RR 1.037), White race (RR 1.208) and never having been biopsied (RR 1.079). Race and age did not predict false positives in multivariable analysis.",
+      "relevance": "An EMBED-based subgroup analysis that controls for confounding, supporting Polare's choice of density and finding type as stratification variables.",
+      "priors": [
+        {
+          "model_class": "any_ai",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "density",
+          "values": [
+            "C",
+            "D"
+          ],
+          "finding_type": null,
+          "statement": "A deep learning classifier of mammographic regions trained on EMBED made more false-positive calls in dense breasts (relative risk 1.891 for density C and 2.486 for density D)."
+        },
+        {
+          "model_class": "any_ai",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "finding_type",
+          "values": [
+            "architectural_distortion"
+          ],
+          "finding_type": "architectural_distortion",
+          "statement": "A deep learning classifier of mammographic regions trained on EMBED missed abnormal regions slightly more often when they were architectural distortions (relative risk of a false negative 1.037)."
+        }
+      ]
+    },
+    {
+      "id": "yoen2024-factors-ai-cancer-detection",
+      "topic": "subgroup_performance",
+      "title": "Artificial Intelligence for Breast Cancer Detection on Mammography: Factors Related to Cancer Detection",
+      "authors": "Yoen H, Jang MJ, Yi A, et al.",
+      "journal": "Acad Radiol",
+      "year": 2024,
+      "pmid": "38216413",
+      "doi": "10.1016/j.acra.2023.12.006",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38216413/",
+      "source": "pubmed",
+      "study": "Retrospective; 1,001 cancers in asymptomatic women who underwent breast cancer surgery (2016-2019), preoperative mammograms scored by commercial AI software (Lunit INSIGHT MMG 1.1.4.0)",
+      "finding": "The AI detected 72% of the cancers (717 of 1,001). Abnormality scores were highest for masses and calcification-only lesions and lower for architectural distortion and asymmetry (coefficients 77.0, 73.1, 49.4 and 47.6 versus mammographically negative cancers). Missed cancers included small asymmetries in extremely dense breasts, subcentimetre or isodense lesions and faint amorphous calcifications.",
+      "relevance": "Gives lesion-type priors for a commercial 2D detection AI: asymmetries and distortions earn lower scores than masses and calcifications.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "finding_type",
+          "values": [
+            "asymmetry"
+          ],
+          "finding_type": "asymmetry",
+          "statement": "A commercial 2D mammography AI gave cancers presenting as asymmetry lower abnormality scores than masses or calcifications, and missed small asymmetries in extremely dense breasts."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "finding_type",
+          "values": [
+            "architectural_distortion"
+          ],
+          "finding_type": "architectural_distortion",
+          "statement": "A commercial 2D mammography AI gave cancers presenting as architectural distortion lower abnormality scores than masses or calcifications."
+        }
+      ]
+    },
+    {
+      "id": "chang2026-ai-stream-detected-missed",
+      "topic": "subgroup_performance",
+      "title": "Breast Cancers Detected and Missed by AI-CAD: Results from the AI-STREAM Trial",
+      "authors": "Chang YW, Ryu JK, An JK, et al.",
+      "journal": "Radiol Artif Intell",
+      "year": 2026,
+      "pmid": "41147858",
+      "doi": "10.1148/ryai.250281",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41147858/",
+      "source": "pubmed",
+      "study": "Secondary analysis of a prospective multicentre screening cohort (AI-STREAM, 2021-2022); 24,543 women, 148 cancers confirmed after 1 year of follow-up",
+      "finding": "AI-CAD was positive in 6.2% of cases, with 89.9% sensitivity, 94.3% specificity and an overall PPV of recall of 8.7% that rose with the abnormality score but stayed below 3% in score groups 1 and 3 for dense breasts. Of the 148 cancers, 3.4% were detected by AI-CAD but missed by radiologists and 8.1% were recalled by radiologists but missed by AI-CAD; scores were lower for cancers presenting as asymmetry and for the luminal A subtype.",
+      "relevance": "Prospective-cohort evidence that the meaning of a positive AI mark depends on its score and on breast density, and that asymmetries are a weak spot.",
+      "priors": [
+        {
+          "model_class": "any_ai",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "finding_type",
+          "values": [
+            "asymmetry"
+          ],
+          "finding_type": "asymmetry",
+          "statement": "In the prospective AI-STREAM screening cohort, AI-CAD abnormality scores were lower for cancers presenting as mammographic asymmetry."
+        }
+      ]
+    },
+    {
+      "id": "bergan2024-ai-by-mammographic-density",
+      "topic": "subgroup_performance",
+      "title": "AI performance by mammographic density in a retrospective cohort study of 99,489 participants in BreastScreen Norway",
+      "authors": "Bergan MB, Larsen M, Moshina N, et al.",
+      "journal": "Eur Radiol",
+      "year": 2024,
+      "pmid": "38528136",
+      "doi": "10.1007/s00330-024-10681-z",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38528136/",
+      "source": "pubmed",
+      "study": "Retrospective cohort; 99,489 examinations from 74,941 women in BreastScreen Norway (2013-2019), AI score 1-10 stratified by Volpara density grade (VDG) 1-4",
+      "finding": "With the top AI score (10, about 10% of exams) as threshold, 89.7% of screen-detected and 44.6% of interval cancers were flagged. The flagged share of screen-detected cancers rose with density, from 84.0% in VDG1 (fatty) to 88.9%, 92.5% and 94.7% in VDG2 to VDG4, with overlapping confidence intervals.",
+      "relevance": "A counterweight to the assumption that AI is always weaker in dense breasts; Polare should let local data decide the direction for each model.",
+      "priors": [
+        {
+          "model_class": "any_ai",
+          "metric": "sensitivity",
+          "direction": "higher",
+          "parameter": "density",
+          "values": [
+            "D"
+          ],
+          "finding_type": null,
+          "statement": "In BreastScreen Norway, the share of screen-detected cancers given the highest AI score rose with automated density grade, from 84% in the fattiest to 95% in the densest category (confidence intervals overlap)."
+        }
+      ]
+    },
+    {
+      "id": "moshina2026-dbt-ai-prior-examinations",
+      "topic": "subgroup_performance",
+      "title": "Artificial Intelligence for Digital Breast Tomosynthesis Screening with and without Prior Examinations in BreastScreen Norway",
+      "authors": "Moshina N, Larsen M, Holen ÅS, et al.",
+      "journal": "Radiol Artif Intell",
+      "year": 2026,
+      "pmid": "42126307",
+      "doi": "10.1148/ryai.250988",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42126307/",
+      "source": "pubmed",
+      "study": "Retrospective; 30,724 screening DBT examinations in BreastScreen Norway (2018-2019); AI scores computed with and without prior examinations for 24,315 women who had priors",
+      "finding": "Giving the AI model access to prior examinations did not change discrimination (AUC 0.93 with and without priors). With priors, 81.0% of cancers scored 10 and the PPV of a score of 10 was 10.2%; without priors the figures were 82.2% and 8.9%, which the authors summarise as limited benefit with slightly better specificity.",
+      "relevance": "The one study found that isolates prior availability for a mammography AI; it suggests a small effect on precision, so Polare's prior-availability stratum is worth tracking but should not be assumed to matter.",
+      "priors": []
+    },
+    {
+      "id": "ambinder2026-prior-surgery-biopsy-clips",
+      "topic": "subgroup_performance",
+      "title": "Real-world performance of a Food and Drug Administration-approved artificial intelligence tool for mammography in patients with prior breast surgery or indwelling biopsy clips",
+      "authors": "Ambinder EB, Paulbeck C, Zinzuwadia S, et al.",
+      "journal": "Radiol Adv",
+      "year": 2026,
+      "pmid": "43042179",
+      "doi": "10.1093/radadv/umag042",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43042179/",
+      "source": "pubmed",
+      "study": "Retrospective single-institution review; 24,427 screening mammograms after clinical deployment of Transpara 1.7.4-A (August 2024 to February 2025): 2,647 with prior breast surgery, 2,493 with biopsy clips, 19,287 with neither",
+      "finding": "Exam-level sensitivity was preserved (about 90% to 92% in all three groups), but an elevated AI score was much less likely to mean cancer after surgery or with a clip: PPV 5.5% and 4.9% versus 13.6% in the reference group. The false-positive rate at the elevated threshold more than doubled (5.9% and 6.2% versus 2.7%).",
+      "relevance": "Direct, recent evidence for one of Polare's key strata: after breast surgery or biopsy a commercial AI mark deserves less weight, even though the AI still finds the cancers.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "post_surgical",
+          "values": [
+            "yes"
+          ],
+          "finding_type": null,
+          "statement": "In women with prior breast surgery, a commercial AI tool's false-positive rate at its elevated-risk threshold was 5.9% versus 2.7% in women with no surgery or biopsy clip."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "precision",
+          "direction": "lower",
+          "parameter": "post_surgical",
+          "values": [
+            "yes"
+          ],
+          "finding_type": null,
+          "statement": "In women with prior breast surgery, an elevated score from a commercial AI tool was cancer in 5.5% of exams versus 13.6% in women with no surgery or biopsy clip."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "other",
+          "values": [
+            "biopsy clip"
+          ],
+          "finding_type": null,
+          "statement": "With an indwelling biopsy clip, a commercial AI tool's false-positive rate at its elevated-risk threshold was 6.2% versus 2.7% in women with no surgery or clip."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "precision",
+          "direction": "lower",
+          "parameter": "other",
+          "values": [
+            "biopsy clip"
+          ],
+          "finding_type": null,
+          "statement": "With an indwelling biopsy clip, an elevated score from a commercial AI tool was cancer in 4.9% of exams versus 13.6% in women with no surgery or clip."
+        }
+      ]
+    },
+    {
+      "id": "koch2025-high-ai-score-true-negative",
+      "topic": "subgroup_performance",
+      "title": "Mammographic features in screening mammograms with high AI scores but a true-negative screening result",
+      "authors": "Koch HW, Bergan MB, Gjesvik J, et al.",
+      "journal": "Acta Radiol",
+      "year": 2025,
+      "pmid": "40956926",
+      "doi": "10.1177/02841851251363697",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40956926/",
+      "source": "pubmed",
+      "study": "Retrospective blinded consensus review by three breast radiologists; 382 of 2,124 exams with AI score 10 (Transpara 2.0.0) and a true-negative result followed by two more true-negative rounds, BreastScreen Norway 2010-2022",
+      "finding": "Reviewers classified 91.1% of these AI false positives as plainly negative. The features present were asymmetry (30.6%), calcifications (30.1%), asymmetry with calcifications (29.3%), mass (8.9%) and distortion (0.8%); 79.1% of the calcification cases had benign morphology.",
+      "relevance": "Describes what a commercial AI's false positives look like: mostly asymmetries and benign-looking calcifications that a radiologist dismisses, the pattern Polare should surface to cut alert fatigue.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "asymmetry",
+            "calcification"
+          ],
+          "finding_type": null,
+          "statement": "Among top-score false positives of a commercial AI in BreastScreen Norway, about 90% showed asymmetry, calcifications or both, while masses (9%) and distortion (1%) were uncommon."
+        }
+      ]
+    },
+    {
+      "id": "dratsch2023-automation-bias-mammography",
+      "topic": "automation_bias",
+      "title": "Automation Bias in Mammography: The Impact of Artificial Intelligence BI-RADS Suggestions on Reader Performance",
+      "authors": "Dratsch T, Chen X, Rezazade Mehrizi M, et al.",
+      "journal": "Radiology",
+      "year": 2023,
+      "pmid": "37129490",
+      "doi": "10.1148/radiol.222176",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37129490/",
+      "source": "pubmed",
+      "study": "Prospective reader experiment; 27 radiologists, 50 mammograms with a BI-RADS suggestion from a purported AI system (incorrect for 12 of the 40 test cases)",
+      "finding": "When the suggested category was wrong, the share of correctly rated mammograms fell from about 80% to 19.8% for inexperienced, 24.8% for moderately experienced and 45.5% for very experienced radiologists. Inexperienced readers were the most likely to follow an incorrect suggestion of a higher BI-RADS category.",
+      "relevance": "The reference demonstration that wrong AI output drags down even expert mammography readers, the harm Polare's reliability cue is meant to reduce.",
+      "priors": []
+    },
+    {
+      "id": "taib2026-automation-bias-eye-tracking",
+      "topic": "automation_bias",
+      "title": "Automation Bias in Action: Eye Tracking of Humans Reading Screening Mammograms with and without AI Prompts",
+      "authors": "Taib AG, Partridge GJW, Phillips P, et al.",
+      "journal": "Radiology",
+      "year": 2026,
+      "pmid": "42446361",
+      "doi": "10.1148/radiol.252590",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42446361/",
+      "source": "pubmed",
+      "study": "Multireader paired study with eye tracking; 10 UK breast screening programme readers, 60 screening cases read unaided and then with prompts from a commercial AI tool",
+      "finding": "For cancers the AI missed, median reader sensitivity dropped from 71% unaided to 39% with AI, and readers made fewer fixations on those cases. For AI false positives, reader specificity rose from 21% to 39%. Reading time grew with the number of visible prompts, from 25 seconds with none to 34 seconds with four or more.",
+      "relevance": "Shows both costs Polare targets, using a real commercial tool: an absent mark lowers vigilance, and every extra prompt adds reading time.",
+      "priors": []
+    },
+    {
+      "id": "rezazademehrizi2023-ai-suggestions-explainability",
+      "topic": "automation_bias",
+      "title": "The impact of AI suggestions on radiologists' decisions: a pilot study of explainability and attitudinal priming interventions in mammography examination",
+      "authors": "Rezazade Mehrizi MH, Mol F, Peter M, et al.",
+      "journal": "Sci Rep",
+      "year": 2023,
+      "pmid": "37286665",
+      "doi": "10.1038/s41598-023-36435-3",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37286665/",
+      "source": "pubmed",
+      "study": "Two experiments; 92 radiologists, 15 mammography examinations, 2,760 decisions, with varied explanation inputs and attitude priming",
+      "finding": "Radiologists' diagnoses followed AI suggestions whether these were correct or incorrect. Neither giving more explanatory information about the suggestion nor priming readers' attitude toward AI did much to weaken the pull of incorrect suggestions.",
+      "relevance": "Warns that explanation alone may not prevent over-reliance, so Polare's track-record display should itself be tested with readers.",
+      "priors": []
+    },
+    {
+      "id": "gaube2021-do-as-ai-say",
+      "topic": "automation_bias",
+      "title": "Do as AI say: susceptibility in deployment of clinical decision-aids",
+      "authors": "Gaube S, Suresh H, Raue M, et al.",
+      "journal": "NPJ Digit Med",
+      "year": 2021,
+      "pmid": "33608629",
+      "doi": "10.1038/s41746-021-00385-9",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33608629/",
+      "source": "pubmed",
+      "study": "Experiment; physicians with different levels of task expertise reviewed chest X-rays with diagnostic advice, some of it inaccurate, labelled as coming from an AI system or a human expert",
+      "finding": "Inaccurate advice significantly reduced diagnostic accuracy whether it was presented as coming from AI or from a human. Radiologists gave advice lower quality ratings when it carried the AI label, whereas physicians with less task expertise did not.",
+      "relevance": "Chest radiography rather than mammography, but it shows that wrong advice harms accuracy even among readers who rate AI advice as lower in quality.",
+      "priors": []
+    },
+    {
+      "id": "dembrower2025-human-ai-interaction-screentrustcad",
+      "topic": "automation_bias",
+      "title": "Human-AI Interaction in the ScreenTrustCAD Trial: Recall Proportion and Positive Predictive Value Related to Screening Mammograms Flagged by AI CAD versus a Human Reader",
+      "authors": "Dembrower KE, Crippa A, Eklund M, et al.",
+      "journal": "Radiology",
+      "year": 2025,
+      "pmid": "40100021",
+      "doi": "10.1148/radiol.242566",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40100021/",
+      "source": "pubmed",
+      "study": "Analysis of the prospective ScreenTrustCAD trial; 54,991 women, 5,489 exams flagged for consensus discussion, 1,348 recalled",
+      "finding": "Exams flagged only by AI CAD were recalled after consensus far less often than exams flagged only by one radiologist (4.6% versus 14.2%), yet the recalled AI-only flags were much more often cancer (PPV 22% versus 3.4%). The same pattern held for exams flagged by AI CAD plus one radiologist compared with two radiologists (recall 38.6% versus 57.2%, PPV 25.0% versus 2.5%).",
+      "relevance": "Real-world evidence of the opposite error to automation bias: readers discount AI flags that carry more cancer than their own, so calibrated trust, not simply less trust, is the goal.",
+      "priors": []
+    },
+    {
+      "id": "lehman2015-cad-digital-screening",
+      "topic": "alert_fatigue_cad",
+      "title": "Diagnostic Accuracy of Digital Screening Mammography With and Without Computer-Aided Detection",
+      "authors": "Lehman CD, Wellman RD, Buist DS, et al.",
+      "journal": "JAMA Intern Med",
+      "year": 2015,
+      "pmid": "26414882",
+      "doi": "10.1001/jamainternmed.2015.5231",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26414882/",
+      "source": "pubmed",
+      "study": "Observational, Breast Cancer Surveillance Consortium; 495,818 digital screening mammograms read with CAD and 129,807 without, 271 radiologists, 2003-2009",
+      "finding": "CAD improved no performance measure: sensitivity was 85.3% with and 87.3% without CAD, specificity 91.6% versus 91.4%, and cancer detection 4.1 per 1000 either way. Among radiologists who read both with and without CAD, sensitivity was lower with it (odds ratio 0.53).",
+      "relevance": "The cautionary history for any mark-based aid: marks shown without reliability information did not help readers, which is the gap Polare is designed to close.",
+      "priors": []
+    },
+    {
+      "id": "fenton2007-cad-screening-performance",
+      "topic": "alert_fatigue_cad",
+      "title": "Influence of computer-aided detection on performance of screening mammography",
+      "authors": "Fenton JJ, Taplin SH, Carney PA, et al.",
+      "journal": "N Engl J Med",
+      "year": 2007,
+      "pmid": "17409321",
+      "doi": "10.1056/NEJMoa066099",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17409321/",
+      "source": "pubmed",
+      "study": "Observational; 429,345 screening mammograms in 222,135 women at 43 facilities in three US states (1998-2002), seven of which adopted CAD",
+      "finding": "After CAD was introduced, specificity fell from 90.2% to 87.2%, positive predictive value from 4.1% to 3.2% and the biopsy rate rose by 19.7%, with no significant change in cancer detection. Across all facilities, CAD use was associated with lower overall accuracy (AUC 0.871 versus 0.919).",
+      "relevance": "Quantifies the false-positive cost of first-generation CAD marks, the baseline against which Polare's alert-reduction claim should be judged.",
+      "priors": []
+    },
+    {
+      "id": "schwartz2020-cad-marks-interpretation-time",
+      "topic": "alert_fatigue_cad",
+      "title": "Interpretation time for screening mammography as a function of the number of computer-aided detection marks",
+      "authors": "Schwartz TM, Hillis SL, Sridharan R, et al.",
+      "journal": "J Med Imaging (Bellingham)",
+      "year": 2020,
+      "pmid": "32042859",
+      "doi": "10.1117/1.JMI.7.2.022408",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32042859/",
+      "source": "pubmed",
+      "study": "Retrospective timing analysis; 10 radiologists, 1,832 bilateral digital screening mammograms",
+      "finding": "Reading took 4.35% longer (median, typical reader) for every extra CAD mark, after adjustment for number of images, BI-RADS category and breast density. The authors found no sign that radiologists start ignoring marks when there are many.",
+      "relevance": "Puts a number on the time cost of every extra mark, supporting Polare's aim of down-weighting low-reliability marks.",
+      "priors": []
+    },
+    {
+      "id": "shahrvini2026-ai-versus-radiologist-false-positives",
+      "topic": "alert_fatigue_cad",
+      "title": "Artificial Intelligence Versus Radiologist False-Positives on Digital Breast Tomosynthesis Examinations in a Population-Based Screening Program",
+      "authors": "Shahrvini T, Wood EJ, Joines MM, et al.",
+      "journal": "AJR Am J Roentgenol",
+      "year": 2026,
+      "pmid": "41031942",
+      "doi": "10.2214/AJR.25.33412",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41031942/",
+      "source": "pubmed",
+      "study": "Retrospective observational; 3,183 screening DBT examinations in 2,977 women (2013-2017), commercial AI tool versus interpreting radiologists, with radiologist re-review of AI-flagged findings",
+      "finding": "AI and radiologists had the same 10% false-positive rate, but only 13% of false-positive exams were shared. AI-only false positives occurred in older women (mean 60 versus 52 years), less often in dense breasts (24% versus 57%) and more often after prior breast surgery (37% versus 11%) or with a personal history of breast cancer (13% versus 2%). The findings flagged by AI alone were mostly benign calcifications (40%), asymmetries (13%) and benign postsurgical change (12%).",
+      "relevance": "Shows that AI false alarms cluster in recognisable contexts (benign calcifications, postsurgical change, older women) that Polare can label for the reader.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "post_surgical",
+          "values": [
+            "yes"
+          ],
+          "finding_type": null,
+          "statement": "On screening DBT, false positives made only by a commercial AI were more often in women with prior breast surgery than false positives made only by radiologists (37% versus 11%), and 12% of AI-only flagged findings were benign postsurgical change."
+        },
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "calcification"
+          ],
+          "finding_type": "calcification",
+          "statement": "On screening DBT, benign calcifications were the most common finding flagged falsely by a commercial AI alone (40% of AI-only flagged findings)."
+        }
+      ]
+    },
+    {
+      "id": "yala2021-mirai-risk-model",
+      "topic": "open_source_models",
+      "title": "Toward robust mammography-based models for breast cancer risk",
+      "authors": "Yala A, Mikhael PG, Strand F, et al.",
+      "journal": "Sci Transl Med",
+      "year": 2021,
+      "pmid": "33504648",
+      "doi": "10.1126/scitranslmed.aba4373",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33504648/",
+      "source": "pubmed",
+      "study": "Model development and validation; Mirai trained on data from Massachusetts General Hospital and tested on held-out sets from MGH (USA), Karolinska (Sweden) and Chang Gung Memorial Hospital (Taiwan)",
+      "finding": "Mirai, an exam-level deep learning model that predicts breast cancer risk at several time points, reached C-indices of 0.76, 0.81 and 0.79 on the three test sets and had significantly higher 5-year AUCs than the Tyrer-Cuzick model. At MGH it classed 41.5% of women who developed cancer within 5 years as high risk, versus 22.9% for Tyrer-Cuzick.",
+      "relevance": "Mirai's code and trained model are publicly released, making it a likely candidate for Polare's open-source exam-level model class.",
+      "priors": []
+    },
+    {
+      "id": "yala2022-mirai-multi-institutional-validation",
+      "topic": "open_source_models",
+      "title": "Multi-Institutional Validation of a Mammography-Based Breast Cancer Risk Model",
+      "authors": "Yala A, Mikhael PG, Strand F, et al.",
+      "journal": "J Clin Oncol",
+      "year": 2022,
+      "pmid": "34767469",
+      "doi": "10.1200/JCO.21.01337",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34767469/",
+      "source": "pubmed",
+      "study": "Retrospective validation; 128,793 screening mammograms from 62,185 patients at seven hospitals in five countries, including Emory",
+      "finding": "Mirai's concordance index ranged from 0.75 to 0.84 across the seven sites (0.77 at Emory); 3,815 of the mammograms were followed by a cancer diagnosis within 5 years.",
+      "relevance": "Shows an open model holding up across sites on a global metric; Polare adds the subgroup and finding-level view that site-level validation does not give.",
+      "priors": []
+    },
+    {
+      "id": "wu2020-nyu-breast-cancer-classifier",
+      "topic": "open_source_models",
+      "title": "Deep Neural Networks Improve Radiologists' Performance in Breast Cancer Screening",
+      "authors": "Wu N, Phang J, Park J, et al.",
+      "journal": "IEEE Trans Med Imaging",
+      "year": 2020,
+      "pmid": "31603772",
+      "doi": "10.1109/TMI.2019.2945514",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31603772/",
+      "source": "pubmed",
+      "study": "Model development on over 200,000 screening exams (over 1,000,000 images), with a reader study of 14 readers each reading 720 exams",
+      "finding": "The network reached an AUC of 0.895 for predicting cancer in a breast on the screening population and was as accurate as experienced radiologists in the reader study; averaging its prediction with a radiologist's was more accurate than either alone. The trained models were released publicly.",
+      "relevance": "A canonical openly available exam-level classifier of the kind Polare profiles alongside commercial detection AI.",
+      "priors": []
+    },
+    {
+      "id": "shen2021-gmic-interpretable-classifier",
+      "topic": "open_source_models",
+      "title": "An interpretable classifier for high-resolution breast cancer screening images utilizing weakly supervised localization",
+      "authors": "Shen Y, Wu N, Phang J, et al.",
+      "journal": "Med Image Anal",
+      "year": 2021,
+      "pmid": "33383334",
+      "doi": "10.1016/j.media.2020.101908",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33383334/",
+      "source": "pubmed",
+      "study": "Model development; classifier trained with image-level labels only, evaluated on the NYU Breast Cancer Screening Dataset and CBIS-DDSM, with a reader study",
+      "finding": "The model reached an AUC of 0.93 for breasts with malignant findings on NYU data and 0.858 on CBIS-DDSM. It produces pixel-level saliency maps of possible malignant findings although it saw no lesion annotations during training.",
+      "relevance": "The archetype of Polare's second model class: a publicly released exam-level classifier whose only localisation is a saliency map learned without lesion labels.",
+      "priors": []
+    },
+    {
+      "id": "velarde2024-robustness-public-models",
+      "topic": "open_source_models",
+      "title": "Robustness of Deep Networks for Mammography: Replication Across Public Datasets",
+      "authors": "Velarde OM, Lin C, Eskreis-Winkler S, et al.",
+      "journal": "J Imaging Inform Med",
+      "year": 2024,
+      "pmid": "38343223",
+      "doi": "10.1007/s10278-023-00943-5",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38343223/",
+      "source": "pubmed",
+      "study": "Independent external evaluation; four publicly released models tested on four public datasets (CBIS-DDSM, INbreast, CMMD, OMI-DB)",
+      "finding": "Only the best model generalised: AUC 0.88 on its internal NYU data, 0.90 on CMMD and 0.84 on OMI-DB, where at 0.92 specificity its sensitivity was 0.53 against 0.97 for the radiologist. The other three models performed poorly on external data. Among invasive cancers the best model was relatively weak on asymmetries and strong on masses, and it did better on in situ than on invasive cancers.",
+      "relevance": "Direct evidence of where open models fail outside their home data and by lesion type, which is what Polare's literature priors for a new open-source model should encode.",
+      "priors": [
+        {
+          "model_class": "open_source_classifier",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "finding_type",
+          "values": [
+            "asymmetry"
+          ],
+          "finding_type": "asymmetry",
+          "statement": "In an independent test on the OMI-DB dataset, a publicly released NYU classifier was relatively weak at identifying cancers presenting as asymmetries (11% of the missed cancers reviewed versus 0.6% of detected cancers)."
+        },
+        {
+          "model_class": "open_source_classifier",
+          "metric": "sensitivity",
+          "direction": "higher",
+          "parameter": "finding_type",
+          "values": [
+            "mass"
+          ],
+          "finding_type": "mass",
+          "statement": "In an independent test on the OMI-DB dataset, a publicly released NYU classifier was relatively strong at identifying cancers presenting as masses (24% of the missed cancers reviewed versus 54% of detected cancers)."
+        }
+      ]
+    },
+    {
+      "id": "selvaraju2020-grad-cam",
+      "topic": "saliency_explainability",
+      "title": "Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization",
+      "authors": "Selvaraju RR, Cogswell M, Das A, et al.",
+      "journal": "Int J Comput Vis",
+      "year": 2020,
+      "pmid": null,
+      "doi": "10.1007/s11263-019-01228-7",
+      "url": "https://link.springer.com/article/10.1007/s11263-019-01228-7",
+      "source": "web",
+      "study": "Methods paper (journal version of an ICCV 2017 paper); image classification, captioning and visual question answering models on natural images, with human studies",
+      "finding": "Grad-CAM uses the gradients flowing into the last convolutional layer to produce a coarse heatmap of the image regions that drove a prediction, and works across many CNN architectures without retraining. The authors show it helps reveal failure modes and dataset bias and lets untrained users tell a stronger model from a weaker one.",
+      "relevance": "Defines the saliency method behind the open-source classifier's only localisation in Polare: a coarse map explaining the model's output, not the output of a trained lesion detector.",
+      "priors": []
+    },
+    {
+      "id": "arun2021-saliency-map-trustworthiness",
+      "topic": "saliency_explainability",
+      "title": "Assessing the Trustworthiness of Saliency Maps for Localizing Abnormalities in Medical Imaging",
+      "authors": "Arun N, Gaw N, Singh P, et al.",
+      "journal": "Radiol Artif Intell",
+      "year": 2021,
+      "pmid": "34870212",
+      "doi": "10.1148/ryai.2021200267",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34870212/",
+      "source": "pubmed",
+      "study": "Benchmark; eight saliency map techniques evaluated on two public chest radiograph datasets (pneumothorax segmentation and pneumonia detection)",
+      "finding": "None of the eight techniques met all four criteria (localisation utility, sensitivity to model weight randomisation, repeatability, reproducibility), and all localised worse than dedicated networks: AUPRC 0.024-0.224 versus 0.404 for a U-Net on pneumothorax, and 0.160-0.519 versus 0.596 for a RetinaNet on pneumonia. The authors advise using detection or segmentation models when localisation is what is needed.",
+      "relevance": "The main justification for Polare treating a saliency region from an exam-level classifier as weaker evidence than a mark from a detection model.",
+      "priors": []
+    },
+    {
+      "id": "saporta2022-benchmarking-saliency-chest-xray",
+      "topic": "saliency_explainability",
+      "title": "Benchmarking saliency methods for chest X-ray interpretation",
+      "authors": "Saporta A, Gui X, Agrawal A, et al.",
+      "journal": "Nat Mach Intell",
+      "year": 2022,
+      "pmid": null,
+      "doi": "10.1038/s42256-022-00536-x",
+      "url": "https://www.nature.com/articles/s42256-022-00536-x",
+      "source": "web",
+      "study": "Benchmark; seven saliency methods for localising pathologies on chest X-rays compared with a human radiologist benchmark",
+      "finding": "Grad-CAM was usually the best of the seven methods at localising pathologies, yet every method fell significantly short of the human benchmark. The shortfall was greatest for small pathologies and those with complex shapes, and Grad-CAM localised better when the model was more confident.",
+      "relevance": "Suggests when a Grad-CAM region is least trustworthy (small or irregular findings, low model confidence), which Polare can use to qualify saliency-based localisation.",
+      "priors": []
+    },
+    {
+      "id": "cerekci2024-saliency-xai-mammography",
+      "topic": "saliency_explainability",
+      "title": "Quantitative evaluation of Saliency-Based Explainable artificial intelligence (XAI) methods in Deep Learning-Based mammogram analysis",
+      "authors": "Cerekci E, Alis D, Denizoglu N, et al.",
+      "journal": "Eur J Radiol",
+      "year": 2024,
+      "pmid": "38364587",
+      "doi": "10.1016/j.ejrad.2024.111356",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38364587/",
+      "source": "pubmed",
+      "study": "Quantitative evaluation; mammograms from three centres with radiologist-drawn lesion boxes, deep learning cancer classifier tested on 748 women; Grad-CAM, Grad-CAM++ and Eigen-CAM scored with the Pointing Game",
+      "finding": "The peak of the saliency map fell inside the radiologists' lesion box in only 41% of women with cancer for Grad-CAM, 30% for Grad-CAM++ and 35% for Eigen-CAM, and hardly more (41%, 31% and 36%) when only correctly classified cancers were counted.",
+      "relevance": "A mammography-specific measurement: a Grad-CAM hotspot from a cancer classifier pointed at the actual lesion less than half the time, a figure Polare can use as the starting localisation prior for saliency-only models.",
+      "priors": []
+    },
+    {
+      "id": "fink2023-gpt4-ct-report-data-mining",
+      "topic": "report_structuring_llm",
+      "title": "Potential of ChatGPT and GPT-4 for Data Mining of Free-Text CT Reports on Lung Cancer",
+      "authors": "Fink MA, Bischoff A, Fink CA, et al.",
+      "journal": "Radiology",
+      "year": 2023,
+      "pmid": "37724963",
+      "doi": "10.1148/radiol.231362",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37724963/",
+      "source": "pubmed",
+      "study": "Retrospective; 424 free-text lung cancer follow-up CT reports, ChatGPT versus GPT-4 with user-defined prompts, ground truth from four radiologists",
+      "finding": "GPT-4 extracted lesion parameters correctly in 98.6% of cases (ChatGPT 84.0%), identified metastatic disease with 98.1% accuracy and labelled oncologic progression with an F1 score of 0.96. Confabulation occurred in 1.7% of GPT-4 outputs versus 13.7% for ChatGPT.",
+      "relevance": "Supports using an LLM to turn free-text reports into ground-truth labels, and its measured confabulation rate argues for auditing a sample of Polare's extracted labels.",
+      "priors": []
+    },
+    {
+      "id": "sheng2026-birads-structured-reporting-local-llm",
+      "topic": "report_structuring_llm",
+      "title": "BI-RADS-compliant structured mammography reporting using locally deployed large language models under privacy constraints",
+      "authors": "Sheng W, Wang Y, Xiao L, et al.",
+      "journal": "Eur Radiol",
+      "year": 2026,
+      "pmid": "41258455",
+      "doi": "10.1007/s00330-025-12147-2",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41258455/",
+      "source": "pubmed",
+      "study": "Multicentre; 7,161 free-text mammography reports from three institutions; open-source Llama-3 fine-tuned on labels generated by a commercial LLM, output as a BI-RADS-oriented JSON schema with 23 features",
+      "finding": "The locally run model reached precision 0.942, recall 0.929 and F1 0.932, with well-formed JSON in 96.4% of outputs; it was slightly below the commercial model and weakest for the 'special signs' category (F1 0.737 versus 0.947). The reference labels were produced by the commercial LLM, not by human annotators.",
+      "relevance": "Shows mammography reports can be structured into BI-RADS fields by a local open-source LLM, the privacy-preserving route Polare needs for ground-truth linkage, but with accuracy measured only against another LLM.",
+      "priors": []
+    },
+    {
+      "id": "dennstadt2025-regex-versus-llm-birads",
+      "topic": "report_structuring_llm",
+      "title": "A comparative performance analysis of regular expressions and a large language model-based approach to extract the BI-RADS score from radiological reports",
+      "authors": "Dennstädt F, Lerch L, Schmerder M, et al.",
+      "journal": "JAMIA Open",
+      "year": 2025,
+      "pmid": "41245151",
+      "doi": "10.1093/jamiaopen/ooaf128",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41245151/",
+      "source": "pubmed",
+      "study": "Method comparison; BI-RADS score extraction from 7,764 breast radiology reports (mammography, ultrasound, MRI, biopsy), evaluated against 199 manually classified reports",
+      "finding": "Regular expressions and a locally run LLM were similarly accurate (89.20% versus 87.69%, P = .56), but the rule-based method was about 28,000 times faster. The LLM tended toward common categories, especially BI-RADS 2, while regular expressions more often returned 'unclear'.",
+      "relevance": "For standardised fields such as the BI-RADS category, Polare can rely on simple rules and keep LLM extraction for free-text findings.",
+      "priors": []
+    },
+    {
+      "id": "schmidt2026-acr-assess-ai-llm-monitoring",
+      "topic": "report_structuring_llm",
+      "title": "AI Monitoring AI With LLMs: The American College of Radiology's Imaging AI Registry",
+      "authors": "Schmidt K, Brink L, Bhatia N, et al.",
+      "journal": "J Am Coll Radiol",
+      "year": 2026,
+      "pmid": "42692226",
+      "doi": "10.1016/j.jacr.2026.08.022",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42692226/",
+      "source": "pubmed",
+      "study": "Technical description of the LLM workflow behind the ACR Assess-AI registry; prompts developed for nine imaging AI use cases",
+      "finding": "LLM prompts extract clinically relevant findings from radiology reports, and the registry pairs these with the outputs of deployed AI to monitor it at scale. In development cohorts, agreement with report-derived reference labels was 0.985 for intracranial hemorrhage and 0.997 for pulmonary embolism, but these cohorts also informed prompt refinement, so independent accuracy is not yet established.",
+      "relevance": "A national registry built on the same design as Polare, LLM-derived labels from reports used to monitor deployed AI; its label accuracy still lacks independent validation.",
+      "priors": []
+    },
+    {
+      "id": "feng2022-ai-quality-improvement",
+      "topic": "monitoring_drift",
+      "title": "Clinical artificial intelligence quality improvement: towards continual monitoring and updating of AI algorithms in healthcare",
+      "authors": "Feng J, Phillips RV, Malenica I, et al.",
+      "journal": "NPJ Digit Med",
+      "year": 2022,
+      "pmid": "35641814",
+      "doi": "10.1038/s41746-022-00611-y",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35641814/",
+      "source": "pubmed",
+      "study": "Review and perspective",
+      "finding": "Because clinical machine learning systems can lose performance when their environment changes, the authors call for continuous monitoring after deployment by dedicated hospital AI quality-improvement units. Existing hospital quality-assurance tools can be adapted to monitor fixed algorithms, while methods for updating models continually remain immature.",
+      "relevance": "Frames Polare as the kind of local, continuous quality-assurance layer the authors argue every deployed clinical AI needs.",
+      "priors": []
+    },
+    {
+      "id": "daye2022-clinical-ai-implementation-governance",
+      "topic": "monitoring_drift",
+      "title": "Implementation of Clinical Artificial Intelligence in Radiology: Who Decides and How?",
+      "authors": "Daye D, Wiggins WF, Lungren MP, et al.",
+      "journal": "Radiology",
+      "year": 2022,
+      "pmid": "35916673",
+      "doi": "10.1148/radiol.212151",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35916673/",
+      "source": "pubmed",
+      "study": "Review; governance framework",
+      "finding": "Proposes a governance road map for clinical AI in radiology built on four questions: who chooses the tools, what to evaluate before adoption, how to deploy them, and how to monitor and maintain them once in use.",
+      "relevance": "Places post-deployment monitoring, Polare's function, among the core responsibilities of a radiology AI governance programme.",
+      "priors": []
+    },
+    {
+      "id": "devries2023-mammography-systems-ai-performance",
+      "topic": "monitoring_drift",
+      "title": "Impact of Different Mammography Systems on Artificial Intelligence Performance in Breast Cancer Screening",
+      "authors": "de Vries CF, Colosimo SJ, Staff RT, et al.",
+      "journal": "Radiol Artif Intell",
+      "year": 2023,
+      "pmid": "37293340",
+      "doi": "10.1148/ryai.220146",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37293340/",
+      "source": "pubmed",
+      "study": "Retrospective; 55,916 screening attendees in a UK regional programme (2016-2019), commercial AI algorithm assessed with a prespecified and a site-specific decision threshold",
+      "finding": "At the prespecified threshold the AI would have recalled 48.3% of women, falling to 13.0% after local calibration (the service itself recalled 5.0%). Recall rates rose about threefold after a software upgrade of the mammography equipment, so separate thresholds per software version were needed; with these the AI would have recalled 91.4% of screen-detected and 34.1% of interval cancers.",
+      "relevance": "The clearest published case of a scanner software change shifting a mammography AI's positive rate, the kind of drift Polare's per-scanner tracking is meant to catch.",
+      "priors": [
+        {
+          "model_class": "commercial_detection",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "scanner",
+          "values": [
+            "after mammography system software upgrade"
+          ],
+          "finding_type": null,
+          "statement": "In a UK screening programme, a commercial AI's recall rate rose about threefold after a software upgrade of the mammography equipment, until thresholds were set per software version."
+        }
+      ]
+    },
+    {
+      "id": "prathapan2026-cusum-drift-detection",
+      "topic": "monitoring_drift",
+      "title": "Detecting Performance Drift in AI Models for Medical Image Analysis Using CUSUM Chart",
+      "authors": "Prathapan S, Samala R, Hadjiyski N, et al.",
+      "journal": "J Imaging Inform Med",
+      "year": 2026,
+      "pmid": "42449079",
+      "doi": "10.1007/s10278-026-02113-9",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42449079/",
+      "source": "pubmed",
+      "study": "Methods study; cumulative sum (CUSUM) control chart applied to abrupt data drift for computer-aided breast cancer detection, using EMBED data",
+      "finding": "A CUSUM chart detected a drift of 1.5 standard deviations in the model's test negativity rate within about 5 days on average, with roughly 293 days between false alarms. At about 40 cases per day almost no false alarms were expected over 60 days, and the method can also be applied when ground-truth labels are not available.",
+      "relevance": "Offers a simple, well-understood drift detector, demonstrated on EMBED, that Polare could run on score distributions while waiting for 12-month ground truth.",
+      "priors": []
+    },
+    {
+      "id": "gommers2026-masai-interval-cancer",
+      "topic": "interval_cancers",
+      "title": "Interval cancer, sensitivity, and specificity comparing AI-supported mammography screening with standard double reading without AI in the MASAI study: a randomised, controlled, non-inferiority, single-blinded, population-based, screening-accuracy trial",
+      "authors": "Gommers J, Hernström V, Josefsson V, et al.",
+      "journal": "Lancet",
+      "year": 2026,
+      "pmid": "41620232",
+      "doi": "10.1016/S0140-6736(25)02464-X",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41620232/",
+      "source": "pubmed",
+      "study": "Randomised controlled trial, primary outcome analysis; 105,934 women in Sweden randomised to AI-supported screening or standard double reading",
+      "finding": "The interval cancer rate was 1.55 per 1000 with AI-supported screening and 1.76 per 1000 with standard double reading (proportion ratio 0.88, 95% CI 0.65-1.18), meeting non-inferiority. Sensitivity was higher with AI (80.5% versus 73.8%) at identical specificity (98.5%), an effect consistent across age and breast density and seen for invasive but not in-situ cancer.",
+      "relevance": "The strongest evidence that AI support does not trade interval cancers for workload savings, with sensitivity reported by age, density and cancer type.",
+      "priors": []
+    },
+    {
+      "id": "lang2021-ai-interval-cancer-reduction",
+      "topic": "interval_cancers",
+      "title": "Can artificial intelligence reduce the interval cancer rate in mammography screening?",
+      "authors": "Lång K, Hofvind S, Rodríguez-Ruiz A, et al.",
+      "journal": "Eur Radiol",
+      "year": 2021,
+      "pmid": "33486604",
+      "doi": "10.1007/s00330-021-07686-3",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33486604/",
+      "source": "pubmed",
+      "study": "Retrospective; screening mammograms preceding 429 consecutive interval cancers in southern Sweden (2013-2017), scored 1-10 by an AI system and reviewed by two breast radiologists",
+      "finding": "The AI gave the highest risk score to one in three interval cancers (143 of 429) on the preceding screen. In 83 of these the exam showed at least minimal signs of malignancy and the AI located the cancer correctly, corresponding to a potential 19.3% reduction in interval cancers.",
+      "relevance": "Shows that a high score with a correctly placed mark on a screen read as negative can be an early true positive, so Polare's ground-truth linkage must handle later cancers at the marked site carefully.",
+      "priors": []
+    },
+    {
+      "id": "koch2024-ai-markings-cancer-location",
+      "topic": "interval_cancers",
+      "title": "How do AI markings on screening mammograms correspond to cancer location? An informed review of 270 breast cancer cases in BreastScreen Norway",
+      "authors": "Koch HW, Larsen M, Bartsch H, et al.",
+      "journal": "Eur Radiol",
+      "year": 2024,
+      "pmid": "38396248",
+      "doi": "10.1007/s00330-024-10662-2",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38396248/",
+      "source": "pubmed",
+      "study": "Retrospective informed review by four breast radiologists; 126 randomly selected screen-detected cancers and all 120 interval cancers with an AI score of 10, BreastScreen Norway",
+      "finding": "AI marks were at the cancer site for all reviewed screen-detected cancers and for 78% (93 of 120) of interval cancers with the top AI score. Marks matched in both views for 79% of screen-detected but only 22% of interval cancers, and 31% of these interval cancers were still judged true negative on review.",
+      "relevance": "Evidence on mark-level localisation accuracy of a detection AI, including the weaker single-view marks typical of cancers that readers did not recall.",
+      "priors": []
+    },
+    {
+      "id": "schaffter2020-dream-mammography-challenge",
+      "topic": "multi_ai",
+      "title": "Evaluation of Combined Artificial Intelligence and Radiologist Assessment to Interpret Screening Mammograms",
+      "authors": "Schaffter T, Buist DSM, Lee CI, et al.",
+      "journal": "JAMA Netw Open",
+      "year": 2020,
+      "pmid": "32119094",
+      "doi": "10.1001/jamanetworkopen.2020.0265",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32119094/",
+      "source": "pubmed",
+      "study": "Crowdsourced challenge with 126 teams; 144,231 US screening mammograms for training and validation and 166,578 Swedish examinations for independent validation",
+      "finding": "No single algorithm outperformed radiologists: the best reached AUC 0.858 (US) and 0.903 (Sweden) and, at the radiologists' sensitivity, specificity of 66.2% and 81.2% against 90.5% and 98.5% for radiologists. An ensemble of the top algorithms combined with the US radiologists' assessments reached AUC 0.942 and 92.0% specificity at the same sensitivity.",
+      "relevance": "Early evidence that combining several algorithms with the radiologist beats any single one, the premise behind Polare handling more than one model per exam.",
+      "priors": []
+    },
+    {
+      "id": "salim2020-external-evaluation-three-algorithms",
+      "topic": "multi_ai",
+      "title": "External Evaluation of 3 Commercial Artificial Intelligence Algorithms for Independent Assessment of Screening Mammograms",
+      "authors": "Salim M, Wåhlin E, Dembrower K, et al.",
+      "journal": "JAMA Oncol",
+      "year": 2020,
+      "pmid": "32852536",
+      "doi": "10.1001/jamaoncol.2020.3321",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32852536/",
+      "source": "pubmed",
+      "study": "Retrospective case-control; 8,805 women (739 with cancer) from a Stockholm double-reading screening cohort, 2008-2015; women with implants or prior breast cancer excluded",
+      "finding": "Three commercial algorithms differed widely on the same exams: AUC 0.956, 0.922 and 0.920, and sensitivity of 81.9%, 67.0% and 67.4% at the radiologists' specificity (first-reader radiologists 77.4%). Combining the best algorithm with the first reader gave 88.6% sensitivity at 93.0% specificity, more than any other combination tested.",
+      "relevance": "Shows that commercial algorithms are not interchangeable, so reliability has to be profiled per model as Polare does; implants and prior breast cancer were again outside the evaluation.",
+      "priors": []
+    },
+    {
+      "id": "hsu2022-ensemble-external-validation",
+      "topic": "multi_ai",
+      "title": "External Validation of an Ensemble Model for Automated Mammography Interpretation by Artificial Intelligence",
+      "authors": "Hsu W, Hippe DS, Nakhaei N, et al.",
+      "journal": "JAMA Netw Open",
+      "year": 2022,
+      "pmid": "36409497",
+      "doi": "10.1001/jamanetworkopen.2022.42343",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36409497/",
+      "source": "pubmed",
+      "study": "External validation; 37,317 screening examinations from 26,817 women at UCLA (2010-2020), ensemble of the 11 best models from the DREAM Mammography Challenge",
+      "finding": "The ensemble's AUROC was 0.85 at UCLA, lower than the 0.90 and 0.92 in its original cohorts. Combined with the radiologist it matched radiologist performance overall, but in women with a prior history of breast cancer it had significantly lower sensitivity (0.596 versus 0.850) and specificity (0.803 versus 0.945) than the radiologist, and its specificity was lower in Hispanic women (0.894 versus 0.926). In the full text, sensitivity was lower in dense than in non-dense breasts for the ensemble with the radiologist (0.680 versus 0.853) and for the radiologist alone (0.685 versus 0.857).",
+      "relevance": "A worked example of an ensemble that looked strong overall but failed in specific subgroups after moving sites, the failure mode Polare is built to detect locally.",
+      "priors": [
+        {
+          "model_class": "any_ai",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "density",
+          "values": [
+            "C",
+            "D"
+          ],
+          "finding_type": null,
+          "statement": "At an external US site, an AI ensemble combined with the radiologist was less sensitive in dense than in non-dense breasts (0.680 versus 0.853), as was the radiologist alone (0.685 versus 0.857)."
+        },
+        {
+          "model_class": "any_ai",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "other",
+          "values": [
+            "personal history of breast cancer"
+          ],
+          "finding_type": null,
+          "statement": "In women with a prior history of breast cancer, an AI ensemble combined with the radiologist had lower sensitivity than the radiologist alone (0.596 versus 0.850)."
+        },
+        {
+          "model_class": "any_ai",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "other",
+          "values": [
+            "personal history of breast cancer"
+          ],
+          "finding_type": null,
+          "statement": "In women with a prior history of breast cancer, an AI ensemble combined with the radiologist had lower specificity than the radiologist alone (0.803 versus 0.945)."
+        },
+        {
+          "model_class": "any_ai",
+          "metric": "false_positive",
+          "direction": "higher",
+          "parameter": "race_ethnicity",
+          "values": [
+            "Hispanic"
+          ],
+          "finding_type": null,
+          "statement": "In Hispanic women, an AI ensemble combined with the radiologist had lower specificity than the radiologist alone (0.894 versus 0.926)."
+        }
+      ]
+    },
+    {
+      "id": "chen2025-rsna-challenge-algorithms",
+      "topic": "multi_ai",
+      "title": "Performance of Algorithms Submitted in the 2023 RSNA Screening Mammography Breast Cancer Detection AI Challenge",
+      "authors": "Chen Y, Partridge GJW, Vazirabad M, et al.",
+      "journal": "Radiology",
+      "year": 2025,
+      "pmid": "40793948",
+      "doi": "10.1148/radiol.241447",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40793948/",
+      "source": "pubmed",
+      "study": "Challenge evaluation; 1,537 submitted algorithms tested on 5,415 women from one US and one Australian site",
+      "finding": "The median algorithm had 27.6% sensitivity at 98.7% specificity and the top-ranked one 48.6% sensitivity. Recalling a case when any of the top 3 or top 10 algorithms flagged it raised sensitivity to 60.7% and 67.8% at recall rates of 2.4% and 3.5%, showing that different algorithms find different cancers. Sensitivity was lower on the US than the Australian data and for non-invasive than invasive cancers (43.8% versus 68.0% for the top-3 ensemble).",
+      "relevance": "Supports Polare's multi-model view: algorithms disagree in useful ways, and the same algorithms perform differently across sites and cancer types.",
+      "priors": [
+        {
+          "model_class": "any_ai",
+          "metric": "sensitivity",
+          "direction": "lower",
+          "parameter": "other",
+          "values": [
+            "non-invasive cancer"
+          ],
+          "finding_type": null,
+          "statement": "For an ensemble of the top three algorithms in the 2023 RSNA mammography challenge, sensitivity was lower for non-invasive than for invasive cancers (43.8% versus 68.0%)."
+        }
+      ]
+    },
+    {
+      "id": "kuchenbaecker2017-brca-cancer-risks",
+      "topic": "risk_and_codes",
+      "title": "Risks of Breast, Ovarian, and Contralateral Breast Cancer for BRCA1 and BRCA2 Mutation Carriers",
+      "authors": "Kuchenbaecker KB, Hopper JL, Barnes DR, et al.",
+      "journal": "JAMA",
+      "year": 2017,
+      "pmid": "28632866",
+      "doi": "10.1001/jama.2017.7112",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28632866/",
+      "source": "pubmed",
+      "study": "Prospective cohort; 6,036 BRCA1 and 3,820 BRCA2 female mutation carriers, median follow-up 5 years",
+      "finding": "By age 80 an estimated 72% of BRCA1 and 69% of BRCA2 carriers develop breast cancer, and 44% and 17% ovarian cancer. Twenty years after a first breast cancer, the risk of cancer in the other breast was 40% for BRCA1 and 26% for BRCA2 carriers, and breast cancer risk rose with the number of affected relatives.",
+      "relevance": "Quantifies how much a coded BRCA1/2 mutation raises the pre-test probability of cancer, context Polare can pull from diagnosis codes and show next to an AI mark.",
+      "priors": []
+    },
+    {
+      "id": "henderson2010-chest-radiation-surveillance",
+      "topic": "risk_and_codes",
+      "title": "Systematic review: surveillance for breast cancer in women treated with chest radiation for childhood, adolescent, or young adult cancer",
+      "authors": "Henderson TO, Amsterdam A, Bhatia S, et al.",
+      "journal": "Ann Intern Med",
+      "year": 2010,
+      "pmid": "20368650",
+      "doi": "10.7326/0003-4819-152-7-201004060-00009",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20368650/",
+      "source": "pubmed",
+      "study": "Systematic review of studies published from 1966 to December 2008",
+      "finding": "Women given chest radiation for a childhood or young-adult cancer had standardised incidence ratios for breast cancer of 13.3 to 55.5 and a cumulative incidence of 13% to 20% by age 40 to 45, with risk rising linearly with radiation dose. The limited evidence suggests mammography can detect these cancers but with limited sensitivity.",
+      "relevance": "Prior chest radiation, identifiable from history codes, marks a small group with very high pre-test probability at young ages, in whom a negative AI result deserves less reassurance.",
+      "priors": []
+    },
+    {
+      "id": "miglioretti2004-breast-augmentation-mammography-accuracy",
+      "topic": "risk_and_codes",
+      "title": "Effect of breast augmentation on the accuracy of mammography and cancer characteristics",
+      "authors": "Miglioretti DL, Rutter CM, Geller BM, et al.",
+      "journal": "JAMA",
+      "year": 2004,
+      "pmid": "14747501",
+      "doi": "10.1001/jama.291.4.442",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/14747501/",
+      "source": "pubmed",
+      "study": "Prospective cohort from seven US mammography registries; 137 women with and 685 matched women without augmentation who had breast cancer, plus 10,533 and 974,915 women without cancer",
+      "finding": "Among asymptomatic women, the sensitivity of screening mammography as read by radiologists was 45.0% with breast augmentation versus 66.8% without (P = .008), while specificity was slightly higher (97.7% versus 96.7%).",
+      "relevance": "No study of AI performance in women with implants was found, and key AI evaluations (ScreenTrustCAD, Salim 2020) excluded them, so this radiologist-era result is the only prior Polare has: expect lower sensitivity and treat implant exams as outside the AI evidence base.",
+      "priors": []
+    },
+    {
+      "id": "kim2015-mammography-after-reduction-mammoplasty",
+      "topic": "risk_and_codes",
+      "title": "What we should know in mammography after reduction mammoplasty and mastopexy?",
+      "authors": "Kim H, Kang BJ, Kim SH, et al.",
+      "journal": "Breast Cancer",
+      "year": 2015,
+      "pmid": "24000038",
+      "doi": "10.1007/s12282-013-0494-y",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24000038/",
+      "source": "pubmed",
+      "study": "Retrospective review; 70 mammography examinations in 39 patients after reduction mammoplasty and 22 examinations in 19 patients after mastopexy",
+      "finding": "After reduction mammoplasty the usual mammographic changes were nipple elevation (84.3%), retraction of the lower breast (80%), skin thickening (78.6%), downward shift of glandular tissue (47.1%), a retroareolar fibrotic band (42.9%) and areolar skin calcification or lipid cyst (35.7%). Of two cancers in this group, one was missed and one was hard to diagnose on mammography.",
+      "relevance": "Lists the benign postoperative changes that a procedure code for breast reduction should lead Polare to expect, since they can mimic or hide findings; no AI-specific data were found for this group.",
+      "priors": []
+    },
+    {
+      "id": "newman2013-hidradenitis-suppurativa-breast-imaging",
+      "topic": "risk_and_codes",
+      "title": "Hidradenitis suppurativa: Mammographic and sonographic manifestations in two cases",
+      "authors": "Newman TM, Sheth MM, Levy A, et al.",
+      "journal": "Radiol Case Rep",
+      "year": 2013,
+      "pmid": "27330633",
+      "doi": "10.2484/rcr.v8i3.737",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27330633/",
+      "source": "pubmed",
+      "study": "Case report; two women with hidradenitis suppurativa referred for breast imaging",
+      "finding": "In one woman mammography showed a 1.1-cm skin-based lesion in the axilla, which ultrasound showed to be an intradermal complex cystic lesion with a sinus tract to the skin; in the other, mammography was negative and ultrasound showed a complex cystic mass just beneath the axillary dermis. The authors note that such patients can present for breast imaging with an axillary lump.",
+      "relevance": "Only case-report evidence exists for how hidradenitis suppurativa appears on breast imaging and none on AI performance, so Polare can use the diagnosis only as a context flag for axillary or skin-based marks, not as a quantified prior.",
+      "priors": []
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "Hidradenitis suppurativa",
+      "note": "No study of AI mammography performance in patients with hidradenitis suppurativa was found. The imaging literature is case reports. Polare can still record it as a parameter and measure the effect locally."
+    },
+    {
+      "topic": "Implants",
+      "note": "No AI performance study in women with implants was found; two large AI trials excluded them. The only evidence is from radiologist reading without AI."
+    },
+    {
+      "topic": "Breast density",
+      "note": "Published results disagree: some studies report lower sensitivity or more false positives in dense breasts, others report no difference or a higher share of top scores. Do not assume a direction; measure it."
+    },
+    {
+      "topic": "Architectural distortion",
+      "note": "Published results disagree by modality and model: higher sensitivity but the highest false-positive rate for one tomosynthesis model, lower scores on 2D mammography for others."
+    },
+    {
+      "topic": "Scanner and software",
+      "note": "One study shows AI recall rate changing after a mammography system software upgrade. No head-to-head comparison of detection across manufacturers was found."
+    },
+    {
+      "topic": "Open-source models by lesion type",
+      "note": "A single study reports where a public model fails by finding type. Nothing by finding type was found for the other open models."
+    },
+    {
+      "topic": "Prior availability",
+      "note": "One study, with a near-null result."
+    },
+    {
+      "topic": "Alert fatigue from radiology AI",
+      "note": "No study measures alert fatigue from mammography AI directly. The closest evidence is reading time per computer-aided detection mark and per AI prompt."
+    }
+  ]
+}

@@ -1,20 +1,25 @@
-"""Load contract JSONL files into validated objects and flat DataFrames.
+"""Load the raw sources into validated, flat DataFrames.
 
-Other modules should only touch data through `load_world()` / `World`.
-If you add a real data source later (e.g. a vendor export), write an adapter
-that emits the same contract objects — nothing downstream should change.
+Every other layer reads data only through `load_world()` / `World`. To connect a real
+source later (an EMBED extract, a vendor export, a RIS feed), write an adapter that
+emits the same contract objects: nothing downstream should change. Real data never
+enters git: keep it under real_data/ (gitignored) and point `load_world` at it.
 """
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 
-from polare.contracts import AIOutput, Exam, Outcome, RadiologistRead
+from polare.contracts import AIOutput, CodeEvent, Exam, ModelSpec, PathologyReport, Report
+from polare.data.models import MODELS
 
 DEFAULT_DIR = Path(__file__).resolve().parents[3] / "data"
+MARK_COLUMNS = ["exam_id", "model_id", "model_version", "mark_id", "laterality", "view", "x", "y",
+                "radius", "score", "finding_type"]
 
 
 def _read(path: Path, model):
@@ -24,49 +29,47 @@ def _read(path: Path, model):
 
 @dataclass
 class World:
-    exams: pd.DataFrame        # one row per exam
-    ai_exams: pd.DataFrame     # one row per (exam, vendor)
-    marks: pd.DataFrame        # one row per AI mark, with exam context joined
-    reads: pd.DataFrame        # one row per exam
-    rad_findings: pd.DataFrame # one row per radiologist finding
-    outcomes: pd.DataFrame     # one row per exam
-    vendors: list[str]
+    """The raw record of a site: nothing here has been interpreted yet."""
+    exams: pd.DataFrame      # one row per exam: acquisition record
+    ai_exams: pd.DataFrame   # one row per (exam, model): the inference log
+    marks: pd.DataFrame      # one row per marked region
+    reports: pd.DataFrame    # one row per exam: free-text report
+    pathology: pd.DataFrame  # one row per pathology report
+    codes: pd.DataFrame      # one row per ICD-10 / CPT code event
+    models: list[ModelSpec]
+    data_dir: Path
 
-    def exam_bundle(self, exam_id: str) -> dict:
-        """Everything about one exam as plain dicts (handy for the agent and UI)."""
-        return {
-            "exam": self.exams.loc[self.exams.exam_id == exam_id].iloc[0].to_dict(),
-            "ai": self.ai_exams.loc[self.ai_exams.exam_id == exam_id].to_dict("records"),
-            "marks": self.marks.loc[self.marks.exam_id == exam_id].to_dict("records"),
-            "read": self.reads.loc[self.reads.exam_id == exam_id].iloc[0].to_dict(),
-            "rad_findings": self.rad_findings.loc[self.rad_findings.exam_id == exam_id].to_dict("records"),
-        }
+    @property
+    def last_exam_date(self) -> pd.Timestamp:
+        return self.exams["exam_date"].max()
+
+    def sim_truth(self) -> dict[str, dict]:
+        """Simulator answer key by exam id. For tests, synthetic images and the demo reveal only."""
+        path = self.data_dir / "sim_truth.jsonl"
+        if not path.exists():
+            return {}
+        with open(path) as f:
+            return {d["exam_id"]: d for d in map(json.loads, f)}
 
 
 def load_world(data_dir: Path | str = DEFAULT_DIR) -> World:
     d = Path(data_dir)
-    exams = _read(d / "exams.jsonl", Exam)
+    exams = pd.DataFrame([e.model_dump(mode="json") for e in _read(d / "exams.jsonl", Exam)])
+    exams["exam_date"] = pd.to_datetime(exams["exam_date"])
+
     outputs = _read(d / "ai_outputs.jsonl", AIOutput)
-    reads = _read(d / "reads.jsonl", RadiologistRead)
-    outcomes = _read(d / "outcomes.jsonl", Outcome)
+    ai = pd.DataFrame([o.model_dump(mode="json", exclude={"marks"}) for o in outputs])
+    marks = pd.DataFrame(
+        [{"exam_id": o.exam_id, "model_id": o.model_id, "model_version": o.model_version,
+          **m.model_dump(mode="json")} for o in outputs for m in o.marks], columns=MARK_COLUMNS)
 
-    ex = pd.DataFrame([e.model_dump(mode="json") for e in exams])
-    ex["exam_date"] = pd.to_datetime(ex["exam_date"])
-    ex["dense"] = ex["density"].isin(["C", "D"])
+    reports = pd.DataFrame([r.model_dump() for r in _read(d / "reports.jsonl", Report)])
+    path = pd.DataFrame([p.model_dump(mode="json") for p in _read(d / "pathology.jsonl", PathologyReport)],
+                        columns=["accession", "patient_id", "collected", "text"])
+    path["collected"] = pd.to_datetime(path["collected"])
+    codes = pd.DataFrame([c.model_dump(mode="json") for c in _read(d / "codes.jsonl", CodeEvent)],
+                         columns=["patient_id", "system", "code", "recorded"])
+    codes["recorded"] = pd.to_datetime(codes["recorded"])
 
-    ai = pd.DataFrame([{k: v for k, v in o.model_dump(mode="json").items() if k != "marks"} for o in outputs])
-
-    mk = pd.DataFrame([
-        {"exam_id": o.exam_id, "vendor": o.vendor, "model_version": o.model_version, **m.model_dump(mode="json")}
-        for o in outputs for m in o.marks
-    ])
-    mk = mk.merge(ex[["exam_id", "exam_date", "density", "dense", "has_prior", "implants"]], on="exam_id")
-
-    rd = pd.DataFrame([{"exam_id": r.exam_id, "reader_id": r.reader_id,
-                        "assessment": int(r.assessment), "recalled": r.recalled} for r in reads])
-    rf = pd.DataFrame([{"exam_id": r.exam_id, **f.model_dump(mode="json")} for r in reads for f in r.findings],
-                      columns=["exam_id", "laterality", "finding_type", "x", "y"])
-    oc = pd.DataFrame([o.model_dump(mode="json") for o in outcomes])
-
-    return World(exams=ex, ai_exams=ai, marks=mk, reads=rd, rad_findings=rf, outcomes=oc,
-                 vendors=sorted(ai["vendor"].unique()))
+    return World(exams=exams, ai_exams=ai, marks=marks, reports=reports, pathology=path, codes=codes,
+                 models=list(MODELS), data_dir=d)

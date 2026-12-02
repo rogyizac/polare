@@ -1,0 +1,325 @@
+{
+  "$defs": {
+    "AIMark": {
+      "description": "One marked region. Coordinates are in the canonical view frame: x = 0 at the chest\nwall and grows toward the nipple; y = 0 at the top (CC: lateral, MLO: superior).",
+      "properties": {
+        "mark_id": {
+          "title": "Mark Id",
+          "type": "string"
+        },
+        "laterality": {
+          "$ref": "#/$defs/Laterality"
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "x": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        },
+        "radius": {
+          "default": 0.05,
+          "description": "Region size, normalized",
+          "exclusiveMinimum": 0,
+          "maximum": 0.5,
+          "title": "Radius",
+          "type": "number"
+        },
+        "score": {
+          "description": "Region score rescaled to 0-100",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "finding_type": {
+          "$ref": "#/$defs/FindingType",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "mark_id",
+        "laterality",
+        "view",
+        "x",
+        "y",
+        "score"
+      ],
+      "title": "AIMark",
+      "type": "object"
+    },
+    "CaseExample": {
+      "description": "One past exam shown as an example behind a line: one view, the model's marks on it, the outcome.",
+      "properties": {
+        "exam_id": {
+          "title": "Exam Id",
+          "type": "string"
+        },
+        "exam_date": {
+          "format": "date",
+          "title": "Exam Date",
+          "type": "string"
+        },
+        "age": {
+          "title": "Age",
+          "type": "integer"
+        },
+        "density": {
+          "title": "Density",
+          "type": "string"
+        },
+        "laterality": {
+          "$ref": "#/$defs/Laterality"
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "marks": {
+          "description": "This model's marks on that view",
+          "items": {
+            "$ref": "#/$defs/AIMark"
+          },
+          "title": "Marks",
+          "type": "array"
+        },
+        "hits": {
+          "description": "mark_ids that were on the cancer",
+          "items": {
+            "type": "string"
+          },
+          "title": "Hits",
+          "type": "array"
+        },
+        "cancer_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Approximate cancer site on this view, from the pathology location; None when this breast had none",
+          "title": "Cancer X"
+        },
+        "cancer_y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cancer Y"
+        },
+        "cancer_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Finding type of the cancer in this breast, if any",
+          "title": "Cancer Type"
+        },
+        "failed": {
+          "description": "True = the model failed here: a mark off a cancer, or a cancer with no mark",
+          "title": "Failed",
+          "type": "boolean"
+        },
+        "caption": {
+          "title": "Caption",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "What happened in the 12 months after this exam (recorded, never predicted)",
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "exam_id",
+        "exam_date",
+        "age",
+        "density",
+        "laterality",
+        "view",
+        "failed",
+        "caption",
+        "outcome"
+      ],
+      "title": "CaseExample",
+      "type": "object"
+    },
+    "DensityCount": {
+      "description": "Past cases at one breast density: how many held up, out of how many.",
+      "properties": {
+        "density": {
+          "title": "Density",
+          "type": "string"
+        },
+        "k": {
+          "description": "Held up: marks on a cancer, or cancers the model marked",
+          "title": "K",
+          "type": "integer"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "plain": {
+          "default": "",
+          "description": "The same count as a natural frequency, e.g. 'about 1 in 160'",
+          "title": "Plain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "density",
+        "k",
+        "n"
+      ],
+      "title": "DensityCount",
+      "type": "object"
+    },
+    "FindingType": {
+      "description": "BI-RADS mammography finding categories. UNKNOWN = the model gives a region but no type\n(for example a Grad-CAM hot spot from an open-source classifier).",
+      "enum": [
+        "mass",
+        "calcification",
+        "asymmetry",
+        "architectural_distortion",
+        "unknown"
+      ],
+      "title": "FindingType",
+      "type": "string"
+    },
+    "Laterality": {
+      "enum": [
+        "L",
+        "R"
+      ],
+      "title": "Laterality",
+      "type": "string"
+    },
+    "View": {
+      "enum": [
+        "CC",
+        "MLO"
+      ],
+      "title": "View",
+      "type": "string"
+    }
+  },
+  "description": "The past cases behind a line, in two piles, with counts by breast density.",
+  "properties": {
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "kind": {
+      "description": "marks (how often its marks are right) | cancers (how many cancers it marks)",
+      "title": "Kind",
+      "type": "string"
+    },
+    "density": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Density this view is narrowed to; None = all",
+      "title": "Density"
+    },
+    "k": {
+      "title": "K",
+      "type": "integer"
+    },
+    "n": {
+      "title": "N",
+      "type": "integer"
+    },
+    "plain": {
+      "default": "",
+      "title": "Plain",
+      "type": "string"
+    },
+    "summary": {
+      "description": "The count in words, e.g. '6 of 972 hot spots were on a cancer, about 1 in 160'",
+      "title": "Summary",
+      "type": "string"
+    },
+    "by_density": {
+      "description": "Always for every density",
+      "items": {
+        "$ref": "#/$defs/DensityCount"
+      },
+      "title": "By Density",
+      "type": "array"
+    },
+    "failed_label": {
+      "title": "Failed Label",
+      "type": "string"
+    },
+    "held_label": {
+      "title": "Held Label",
+      "type": "string"
+    },
+    "n_failed": {
+      "title": "N Failed",
+      "type": "integer"
+    },
+    "n_held": {
+      "title": "N Held",
+      "type": "integer"
+    },
+    "failed": {
+      "description": "Most recent examples where it failed",
+      "items": {
+        "$ref": "#/$defs/CaseExample"
+      },
+      "title": "Failed",
+      "type": "array"
+    },
+    "held": {
+      "description": "Most recent examples where it held up",
+      "items": {
+        "$ref": "#/$defs/CaseExample"
+      },
+      "title": "Held",
+      "type": "array"
+    }
+  },
+  "required": [
+    "model_id",
+    "kind",
+    "k",
+    "n",
+    "summary",
+    "failed_label",
+    "held_label",
+    "n_failed",
+    "n_held"
+  ],
+  "title": "SimilarCases",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
+}

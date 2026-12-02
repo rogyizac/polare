@@ -14,7 +14,9 @@ __pycache__/
 .venv/
 .DS_Store
 
-# NEVER commit real patient data
+# NEVER commit real patient data, or anything derived from a restricted dataset
 *.dcm
+*.dicom
 *.parquet
 real_data/
+synthetic_reports.jsonl

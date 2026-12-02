@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "Localization": {
+      "enum": [
+        "region",
+        "gradcam"
+      ],
+      "title": "Localization",
+      "type": "string"
+    },
+    "ModelKind": {
+      "enum": [
+        "commercial",
+        "open_source"
+      ],
+      "title": "ModelKind",
+      "type": "string"
+    },
+    "ModelVersion": {
+      "properties": {
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "effective": {
+          "format": "date",
+          "title": "Effective",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "effective"
+      ],
+      "title": "ModelVersion",
+      "type": "object"
+    }
+  },
+  "description": "One AI model the site runs. Placeholders until real models are connected.",
+  "properties": {
+    "model_id": {
+      "description": "Anonymized id, e.g. model_a",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/ModelKind"
+    },
+    "localization": {
+      "$ref": "#/$defs/Localization"
+    },
+    "reports_finding_type": {
+      "description": "True if marks carry mass / calcification / ... labels",
+      "title": "Reports Finding Type",
+      "type": "boolean"
+    },
+    "literature_class": {
+      "description": "Which published evidence applies before local data exists",
+      "title": "Literature Class",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "versions": {
+      "items": {
+        "$ref": "#/$defs/ModelVersion"
+      },
+      "title": "Versions",
+      "type": "array"
+    },
+    "placeholder": {
+      "default": true,
+      "title": "Placeholder",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "model_id",
+    "label",
+    "kind",
+    "localization",
+    "reports_finding_type",
+    "literature_class",
+    "description",
+    "versions"
+  ],
+  "title": "ModelSpec",
+  "type": "object",
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
+}

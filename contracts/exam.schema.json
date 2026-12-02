@@ -1,17 +1,5 @@
 {
-  "$defs": {
-    "Density": {
-      "description": "BI-RADS breast density category.",
-      "enum": [
-        "A",
-        "B",
-        "C",
-        "D"
-      ],
-      "title": "Density",
-      "type": "string"
-    }
-  },
+  "description": "Acquisition record. Clinical context (density, history) is NOT here: it comes from reports.",
   "properties": {
     "exam_id": {
       "title": "Exam Id",
@@ -32,18 +20,17 @@
       "title": "Age",
       "type": "integer"
     },
-    "density": {
-      "$ref": "#/$defs/Density"
+    "scanner": {
+      "description": "Anonymized scanner id, e.g. scanner_1",
+      "title": "Scanner",
+      "type": "string"
     },
-    "has_prior": {
-      "description": "Prior mammogram available for comparison",
-      "title": "Has Prior",
-      "type": "boolean"
-    },
-    "implants": {
-      "default": false,
-      "title": "Implants",
-      "type": "boolean"
+    "compression_mm": {
+      "description": "Mean compressed breast thickness",
+      "maximum": 120,
+      "minimum": 10,
+      "title": "Compression Mm",
+      "type": "number"
     }
   },
   "required": [
@@ -51,10 +38,10 @@
     "patient_id",
     "exam_date",
     "age",
-    "density",
-    "has_prior"
+    "scanner",
+    "compression_mm"
   ],
   "title": "Exam",
   "type": "object",
-  "$comment": "Generated from src/polare/contracts.py (v0.1.0). Do not edit by hand."
+  "$comment": "Generated from src/polare/contracts.py (v0.2.3). Do not edit by hand."
 }
