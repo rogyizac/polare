@@ -2,7 +2,7 @@
 
 **RSNA 2026 Vibe Coding Hackathon.** Polare is an agentic framework that helps breast radiologists understand, in real time, when an AI model's output on a screening mammogram is more or less reliable.
 
-> Synthetic data and placeholder models. Decision support only: Polare never states a diagnosis or a BI-RADS assessment.
+> The demonstration uses mammograms from the [VinDr-Mammo](https://physionet.org/content/vindr-mammo/1.0.0/) dataset together with synthetically created data: the exam records, reports, AI outputs and outcomes are simulated, and the two AI models are placeholders. Decision support only: Polare never states a diagnosis or a BI-RADS assessment.
 
 ## The problem
 
@@ -100,6 +100,8 @@ Model B names no finding type, so its hot spots are judged by score, agreement w
 
 ## Demo path (default seed, today = 2026-12-01)
 
+This is the path in a fresh clone, where the images are drawings. The same stories on VinDr-Mammo images are in [Demo path on real images](#demo-path-on-real-images).
+
 The worklist has 201 unread exams with 215 AI marks. Polare rates 171 of them low yield, 20 mixed and 24 worth a close look. Use **Guided cases** in the sidebar:
 
 1. **Both models agree on a finding.** The exam opens with no AI. Polare nudges: "Both models flag the same spot here." Click *Show AI outputs*, then hover a star: "Both models flag this spot, with a high score." Open *Why* on the card for the count: 23 of 27 marks like this were on a cancer.
@@ -116,10 +118,13 @@ The worklist has 201 unread exams with 215 AI marks. Polare rates 171 of them lo
 
 ## Data
 
-- Everything in this repo is synthetic. `make data` writes a small cohort to `data/` (gitignored): 6,000 patients, about 22,000 exams, free-text reports, pathology reports and code history. Cancer prevalence is enriched to about 2% so subgroups are usable.
-- Images are procedural drawings, labeled as synthetic in the viewer. Simulated marks always fall inside breast tissue.
-- Optional real images: a local VinDr-Mammo sample, see below. When it is on the machine, the reading list shows its images with synthetic records. It has no outcomes, so it never feeds the ledger.
-- Planned image and outcome source: the [EMBED dataset](https://pubmed.ncbi.nlm.nih.gov/36721407/). Real data stays under `real_data/` (gitignored) and never enters git. See [docs/architecture.md](docs/architecture.md#connecting-real-data-and-real-models).
+The demonstration uses the [VinDr-Mammo](https://physionet.org/content/vindr-mammo/1.0.0/) dataset together with synthetically created data.
+
+- **From VinDr-Mammo: the images.** The Reading room shows real four-view mammograms from a small local sample of the dataset, and the similar-cases gallery shows single views from it. What the dataset records for each exam (breast density, age, the findings its readers boxed) is used for two things only: to choose a fitting record for each image and to place the marks on it.
+- **Synthetically created: everything else.** `make data` writes a cohort to `data/` (gitignored): 6,000 patients, about 22,000 exams, free-text reports, pathology reports, code history and the output of the two placeholder AI models. The 12-month outcomes come from that synthetic pathology, and cancer prevalence is enriched to about 2% so subgroups are usable. Every count, model profile and example case in the app comes from this history.
+- **How the two meet.** A real image stands in for a synthetic record and says so on the image. The record, its AI marks and its outcome are simulated and belong to no person in the dataset. VinDr-Mammo has no pathology, no later exams and no model output, so it never feeds the ledger. Details are in [One dataset with real images](#one-dataset-with-real-images-optional-one-machine-only).
+- **What is in this repo.** Only the synthetic side. VinDr-Mammo is under a restricted license, so its files stay on one machine and never enter git. In a fresh clone the app shows procedural drawings in place of the images, labeled as synthetic in the viewer, and everything else works the same. Simulated marks always fall inside breast tissue, on a drawing or on a real image.
+- **Planned source for images with outcomes.** The [EMBED dataset](https://pubmed.ncbi.nlm.nih.gov/36721407/). Real data stays under `real_data/` (gitignored) and never enters git. See [docs/architecture.md](docs/architecture.md#connecting-real-data-and-real-models).
 
 ## One dataset with real images (optional, one machine only)
 
